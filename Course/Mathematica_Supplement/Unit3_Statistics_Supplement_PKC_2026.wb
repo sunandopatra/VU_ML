@@ -1,0 +1,938 @@
+{
+ "cells": [
+  {
+   "kind": 1,
+   "value": "# Let's Explore More Data (Unit 3 Supplement)\n\n### Prabhat Kumar College, Contai · Vidyasagar University CRM\n\nIn our main notebook we walked from randomness and Bayes' theorem all the way to $\\chi^2$ fitting and $R(D)$–$R(D^*)$. There are **four extra topics** sitting right inside your Vidyasagar University Unit 3 syllabus that we didn't get to play with there:\n\n1. **Sampling** — if you can't measure everything, how should you pick your sample?\n2. **Time Series** — what changes when measurements arrive in time order?\n3. **Constrained Fitting** — how do you fit data when physics enforces a rule (like probabilities summing to 1)?\n4. **Pearson $\\chi^2$ Tests** — testing dice, binned counts, and cross-tabulated lab records.\n\nTake this notebook slowly. Run each small cell, look at the output, tweak a number, and see what changes!",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "$HistoryLength = 5;\nnGreen = RGBColor[0.01, 0.5, 0.01];\nnBlue = RGBColor[0, 0.5, 1];\nnPurple = RGBColor[0.5, 0, 0.5];\nprojRoot = Quiet[Check[ParentDirectory[NotebookDirectory[]], \"H:/My Drive/Agents4Sunando/Teaching/AI_ML/PKC/Course\"]];\nfmt[x_, d_:4] := ToString[NumberForm[N[x], {Infinity, d}]];",
+   "languageId": "wolfram",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 1,
+   "value": "## 1. Population, Samples & How You Draw Matters\n\nImagine our lab builds a **5-layer calorimeter** with 5,000 readout channels (1,000 per layer). Because of how the detector is built, deeper layers run at slightly higher gain: `0.80, 0.90, 1.00, 1.15, 1.35`, with readout noise $\\sigma = 0.12$ inside each layer.\n\nLet's create this whole \"universe\" (our **population**) first:",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "(\n    SeedRandom[2026];\n    layerMeans =\n        {0.80, 0.90, 1.00, 1.15, 1.35};\n        layerData =\n        Table[RandomVariate[NormalDistribution[layerMeans〚k〛, 0.12], 1000], {k, 5}];\n        gainsPop =\n        Flatten[layerData];\n);",
+   "languageId": "wolfram",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 1,
+   "value": "Since we simulated the entire detector, we can peek at its **true population mean** (something you never get to see in real life!):",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "truePopMean = Mean[gainsPop]",
+   "languageId": "wolfram",
+   "outputs": [
+    {
+     "items": [
+      {
+       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"317369\" data-output-id=\"91\" data-out-n=\"171\" data-sub-idx=\"0\" data-output-format=\"SVG\" data-output-is-graphics=\"0\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[171]= </span></div><div class=\"wl-output-content\"><img class=\"vscode-wolfram-png-output\" data-wl-img=\"h:\\\\My Drive\\\\Agents4Sunando\\\\Teaching\\\\AI_ML\\\\PKC\\\\Course\\\\Mathematica_Supplement\\\\img\\\\Unit3_Statistics_Supplement_PKC_2026\\\\wl_9mqv3mzu6p6d.png\" width=\"101\" height=\"31\" src=\"img/Unit3_Statistics_Supplement_PKC_2026/wl_9mqv3mzu6p6d.png\"/></div></div>",
+       "mime": "x-application/wolfram-language-html"
+      }
+     ],
+     "id": "39b28d05-f0b3-4e98-9530-d637cbec6c57"
+    }
+   ],
+   "metadata": {}
+  },
+  {
+   "kind": 1,
+   "value": "### What happens when you sample?\n\nSuppose you only have time to calibrate **100 channels** out of the 5,000. First, what if you get lazy and just grab the **first 100 channels** sitting right at the front of the detector (**convenience sampling**)?",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "Mean[gainsPop〚;;100〛]",
+   "languageId": "wolfram",
+   "outputs": [
+    {
+     "items": [
+      {
+       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"317369\" data-output-id=\"92\" data-out-n=\"172\" data-sub-idx=\"0\" data-output-format=\"SVG\" data-output-is-graphics=\"0\" data-cell-idx=\"7\" data-sub-start=\"0\" data-sub-end=\"0\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[172]=</span></div><div class=\"wl-output-content\"><img class=\"vscode-wolfram-png-output\" data-wl-img=\"h:\\\\My Drive\\\\Agents4Sunando\\\\Teaching\\\\AI_ML\\\\PKC\\\\Course\\\\Mathematica_Supplement\\\\img\\\\Unit3_Statistics_Supplement_PKC_2026\\\\wl_1uwvp4y2dsi15.png\" width=\"115\" height=\"31\" src=\"img/Unit3_Statistics_Supplement_PKC_2026/wl_1uwvp4y2dsi15.png\"/></div></div>",
+       "mime": "x-application/wolfram-language-html"
+      }
+     ],
+     "id": "34acd819-9808-49cf-9742-c41f881e8047"
+    }
+   ],
+   "metadata": {}
+  },
+  {
+   "kind": 1,
+   "value": "Whoa — way off! You accidentally only measured Layer 1 (gain ≈ 0.80) and missed the deeper layers completely.\n\nNow let's try **Simple Random Sampling (SRS)**: pick 100 channels completely at random from anywhere in the detector. Try re-running this cell a couple of times and watch it bounce around the true mean:",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "Mean[RandomSample[gainsPop, 100]]",
+   "languageId": "wolfram",
+   "outputs": [
+    {
+     "items": [
+      {
+       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"317369\" data-output-id=\"93\" data-out-n=\"173\" data-sub-idx=\"0\" data-output-format=\"SVG\" data-output-is-graphics=\"0\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[173]= </span></div><div class=\"wl-output-content\"><img class=\"vscode-wolfram-png-output\" data-wl-img=\"h:\\\\My Drive\\\\Agents4Sunando\\\\Teaching\\\\AI_ML\\\\PKC\\\\Course\\\\Mathematica_Supplement\\\\img\\\\Unit3_Statistics_Supplement_PKC_2026\\\\wl_fk32znf1b9i4.png\" width=\"101\" height=\"31\" src=\"img/Unit3_Statistics_Supplement_PKC_2026/wl_fk32znf1b9i4.png\"/></div></div>",
+       "mime": "x-application/wolfram-language-html"
+      }
+     ],
+     "id": "50d79a39-3a4b-49c7-badc-3e8bc14ee355"
+    }
+   ],
+   "metadata": {}
+  },
+  {
+   "kind": 1,
+   "value": "Much better! Wait — we already *know* the detector has 5 distinct layers. What if we guarantee **20 random channels from every single layer** (**stratified sampling**)?",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "Mean[Flatten[RandomSample[#, 20]& /@ layerData]]",
+   "languageId": "wolfram",
+   "outputs": [
+    {
+     "items": [
+      {
+       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"317369\" data-output-id=\"94\" data-out-n=\"174\" data-sub-idx=\"0\" data-output-format=\"SVG\" data-output-is-graphics=\"0\" data-cell-idx=\"11\" data-sub-start=\"0\" data-sub-end=\"0\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[174]=</span></div><div class=\"wl-output-content\"><img class=\"vscode-wolfram-png-output\" data-wl-img=\"h:\\\\My Drive\\\\Agents4Sunando\\\\Teaching\\\\AI_ML\\\\PKC\\\\Course\\\\Mathematica_Supplement\\\\img\\\\Unit3_Statistics_Supplement_PKC_2026\\\\wl_h0z2torqq7y3.png\" width=\"101\" height=\"31\" src=\"img/Unit3_Statistics_Supplement_PKC_2026/wl_h0z2torqq7y3.png\"/></div></div>",
+       "mime": "x-application/wolfram-language-html"
+      }
+     ],
+     "id": "d20e1f39-077d-4679-b04d-8d7b5035d7cb"
+    }
+   ],
+   "metadata": {}
+  },
+  {
+   "kind": 1,
+   "value": "Another clean idea is **systematic sampling**: pick one random starting channel between 1 and 50, then take every 50th channel after that:",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "With[{s = RandomInteger[{1, 50}]}, Mean[gainsPop〚s;; - 1;;50〛]]",
+   "languageId": "wolfram",
+   "outputs": [
+    {
+     "items": [
+      {
+       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"317369\" data-output-id=\"95\" data-out-n=\"175\" data-sub-idx=\"0\" data-output-format=\"SVG\" data-output-is-graphics=\"0\" data-cell-idx=\"13\" data-sub-start=\"0\" data-sub-end=\"0\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[175]=</span></div><div class=\"wl-output-content\"><img class=\"vscode-wolfram-png-output\" data-wl-img=\"h:\\\\My Drive\\\\Agents4Sunando\\\\Teaching\\\\AI_ML\\\\PKC\\\\Course\\\\Mathematica_Supplement\\\\img\\\\Unit3_Statistics_Supplement_PKC_2026\\\\wl_1y5052byqb48.png\" width=\"101\" height=\"31\" src=\"img/Unit3_Statistics_Supplement_PKC_2026/wl_1y5052byqb48.png\"/></div></div>",
+       "mime": "x-application/wolfram-language-html"
+      }
+     ],
+     "id": "4d839c88-1589-474d-a1d8-40d8ad8d72fe"
+    }
+   ],
+   "metadata": {}
+  },
+  {
+   "kind": 1,
+   "value": "Finally, suppose walking around the detector hall is annoying, so you unplug **one whole contiguous block of 100 channels** (**cluster sampling**). Notice how wildly this jumps depending on which block you pick!",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "clusters = Partition[gainsPop, 100];\r\nMean[clusters〚RandomInteger[{1, 50}]〛]",
+   "languageId": "wolfram",
+   "outputs": [
+    {
+     "items": [
+      {
+       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"317369\" data-output-id=\"96\" data-out-n=\"177\" data-sub-idx=\"1\" data-output-format=\"SVG\" data-output-is-graphics=\"0\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[177]= </span></div><div class=\"wl-output-content\"><img class=\"vscode-wolfram-png-output\" data-wl-img=\"h:\\\\My Drive\\\\Agents4Sunando\\\\Teaching\\\\AI_ML\\\\PKC\\\\Course\\\\Mathematica_Supplement\\\\img\\\\Unit3_Statistics_Supplement_PKC_2026\\\\wl_1m6wn72hrycca.png\" width=\"115\" height=\"31\" src=\"img/Unit3_Statistics_Supplement_PKC_2026/wl_1m6wn72hrycca.png\"/></div></div>",
+       "mime": "x-application/wolfram-language-html"
+      }
+     ],
+     "id": "e3ca4d5e-ef3a-442d-aa74-9a268097ee7e"
+    }
+   ],
+   "metadata": {}
+  },
+  {
+   "kind": 1,
+   "value": "One lucky draw can always fool us. Let's repeat each of those five strategies **1,000 times** and watch the full picture appear:",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "(\n    SeedRandom[99];\n    nTrials =\n        1000;\n        srsEst =\n        Table[Mean[RandomSample[gainsPop, 100]], {nTrials}];\n        stratEst =\n        Table[Mean[Flatten[RandomSample[#, 20]& /@ layerData]], {nTrials}];\n        sysEst =\n        Table[With[{s = RandomInteger[{1, 50}]}, Mean[gainsPop〚s;; - 1;;50〛]], {nTrials}];\n        clusterEst =\n        Table[Mean[clusters〚RandomInteger[{1, 50}]〛], {nTrials}];\n        convEst =\n        Table[Mean[gainsPop〚;;100〛], {nTrials}];\n);",
+   "languageId": "wolfram",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 1,
+   "value": "Here's how all five strategies stack up (this is one of the few tables in the notebook — worth looking closely at!):",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "Grid[\n    Join[\n        {{\"Strategy\", \"Average Est.\", \"Bias (Est - True)\", \"Spread (Std. Error)\"}},\n        Map[\n            {#〚1〛, NumberForm[Mean[#〚2〛], {6, 4}], NumberForm[Mean[#〚2〛] - truePopMean, {6, 4}], NumberForm[StandardDeviation[#〚2〛], {6, 4}]}&,\n            {\n                {\"Simple Random\", srsEst},\n                {\"Stratified (20/layer)\", stratEst},\n                {\"Systematic (every 50th)\", sysEst},\n                {\"Cluster (1 block)\", clusterEst},\n                {\"Convenience (front 100)\", convEst}\n            }\n        ]\n    ],\n    Frame → All,\n    Alignment → Left,\n    Background → {None, {1 → nBlue}}\n]",
+   "languageId": "wolfram",
+   "outputs": [
+    {
+     "items": [
+      {
+       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"317369\" data-output-id=\"97\" data-out-n=\"179\" data-sub-idx=\"0\" data-output-format=\"SVG\" data-output-is-graphics=\"0\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[179]= </span></div><div class=\"wl-output-content\"><img class=\"vscode-wolfram-png-output\" data-wl-img=\"h:\\\\My Drive\\\\Agents4Sunando\\\\Teaching\\\\AI_ML\\\\PKC\\\\Course\\\\Mathematica_Supplement\\\\img\\\\Unit3_Statistics_Supplement_PKC_2026\\\\wl_1mgktmue2kspa.png\" width=\"1076\" height=\"217\" src=\"img/Unit3_Statistics_Supplement_PKC_2026/wl_1mgktmue2kspa.png\"/></div></div>",
+       "mime": "x-application/wolfram-language-html"
+      }
+     ],
+     "id": "49793010-586b-4265-bb20-44b6379f48fb"
+    }
+   ],
+   "metadata": {}
+  },
+  {
+   "kind": 1,
+   "value": "Notice two lovely lessons right there: **convenience sampling** has zero spread around the *wrong* answer (precision ≠ accuracy!), while **stratifying** cuts our uncertainty roughly in half compared to simple random sampling. Let's see those distributions overlaid:",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "SmoothHistogram[\n    {srsEst, stratEst, sysEst, clusterEst},\n    Automatic,\n    \"PDF\",\n    PlotLegends → {\"Simple Random\", \"Stratified\", \"Systematic\", \"Cluster\"},\n    PlotStyle → {RGBColor[0.2, 0.65, 1.0], RGBColor[0.2, 0.9, 0.3], RGBColor[0.85, 0.55, 1.0], Orange},\n    Frame → True,\n    FrameLabel → {\"Sample Mean Gain\", \"Density\"},\n    GridLines → {{truePopMean, Mean[convEst]}, None},\n    GridLinesStyle → {{White, Dashed}, {Red, Dotted}},\n    PlotLabel → Style[\"White dashed = true mean  |  Red dotted = convenience bias\", 12],\n    ImageSize → 580\n]",
+   "languageId": "wolfram",
+   "outputs": [
+    {
+     "items": [
+      {
+       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"317369\" data-output-id=\"98\" data-out-n=\"180\" data-sub-idx=\"0\" data-output-format=\"Auto\" data-output-is-graphics=\"1\" data-cell-idx=\"21\" data-sub-start=\"0\" data-sub-end=\"12\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[180]=</span></div><div class=\"wl-output-content\"><span class=\"vscode-wolfram-gfx-marker\" style=\"display:none;\"></span><img class=\"vscode-wolfram-svg-output\" data-wl-img=\"h:\\\\My Drive\\\\Agents4Sunando\\\\Teaching\\\\AI_ML\\\\PKC\\\\Course\\\\Mathematica_Supplement\\\\img\\\\Unit3_Statistics_Supplement_PKC_2026\\\\wl_stkjdj5mf4r.svg\" width=\"953\" height=\"515\" src=\"img/Unit3_Statistics_Supplement_PKC_2026/wl_stkjdj5mf4r.svg\"/></div></div>",
+       "mime": "x-application/wolfram-language-html"
+      },
+      {
+       "data": "(* output: graphics *)\nSmoothHistogram[\n    {srsEst, stratEst, sysEst, clusterEst},\n    Automatic,\n    \"PDF\",\n    PlotLegends → {\"Simple Random\", \"Stratified\", \"Systematic\", \"Cluster\"},\n    PlotStyle → {RGBColor[0.2, 0.65, 1.0], RGBColor[0.2, 0.9, 0.3], RGBColor[0.85, 0.55, 1.0], Orange},\n    Frame → True,\n    FrameLabel → {\"Sample Mean Gain\", \"Density\"},\n    GridLines → {{truePopMean, Mean[convEst]}, None},\n    GridLinesStyle → {{White, Dashed}, {Red, Dotted}},\n    PlotLabel → Style[\"White dashed = true mean  |  Red dotted = convenience bias\", 12],\n    ImageSize → 580\n]",
+       "mime": "text/plain"
+      }
+     ],
+     "id": "6b6662b8-0281-4866-9ad9-7d6a8a8ca284"
+    }
+   ],
+   "metadata": {}
+  },
+  {
+   "kind": 1,
+   "value": "### Watching the Central Limit Theorem Happen\n\nEven if you start from a wildly lopsided distribution — like radioactive decay waiting times (`ExponentialDistribution[0.5]`, mean 2, std 2) — the *average* of $n$ draws quickly turns into a bell curve! Watch $n = 2$, $n = 10$, and $n = 50$:",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "(\n    SeedRandom[314]; GraphicsRow[\n        Table[\n            With[\n                {ms = Mean /@ RandomVariate[ExponentialDistribution[0.5], {3000, n}]},\n                Show[\n                    Histogram[ms, 30, \"PDF\", ChartStyle → RGBColor[0.2, 0.65, 1.0]],\n                    Plot[PDF[NormalDistribution[2, 2 / Sqrt[n]], x], {x, Max[0, 2 - 8 / Sqrt[n]], 2 + 8 / Sqrt[n]}, PlotStyle → {Thick, Red}],\n                    PlotLabel → Style[\"n = \" <> ToString[n], 12],\n                    ImageSize → 210\n                ]\n            ],\n            {n, {2, 10, 50}}\n        ]\n    ]\n)",
+   "languageId": "wolfram",
+   "outputs": [
+    {
+     "items": [
+      {
+       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"317369\" data-output-id=\"99\" data-out-n=\"181\" data-sub-idx=\"0\" data-output-format=\"Auto\" data-output-is-graphics=\"1\" data-cell-idx=\"23\" data-sub-start=\"0\" data-sub-end=\"15\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[181]=</span></div><div class=\"wl-output-content\"><span class=\"vscode-wolfram-gfx-marker\" style=\"display:none;\"></span><img class=\"vscode-wolfram-svg-output\" data-wl-img=\"h:\\\\My Drive\\\\Agents4Sunando\\\\Teaching\\\\AI_ML\\\\PKC\\\\Course\\\\Mathematica_Supplement\\\\img\\\\Unit3_Statistics_Supplement_PKC_2026\\\\wl_1w20og87hnobr.svg\" width=\"860\" height=\"212\" src=\"img/Unit3_Statistics_Supplement_PKC_2026/wl_1w20og87hnobr.svg\" data-wl-plot=\"h:\\\\My Drive\\\\Agents4Sunando\\\\Teaching\\\\AI_ML\\\\PKC\\\\Course\\\\Mathematica_Supplement\\\\img\\\\Unit3_Statistics_Supplement_PKC_2026\\\\wl2d_14z1al5t3cl1o.json\" data-wl-plot-src=\"img/Unit3_Statistics_Supplement_PKC_2026/wl2d_14z1al5t3cl1o.json\"/></div></div>",
+       "mime": "x-application/wolfram-language-html"
+      },
+      {
+       "data": "(* output: graphics *)\n(\n    SeedRandom[314]; GraphicsRow[\n        Table[\n            With[\n                {ms = Mean /@ RandomVariate[ExponentialDistribution[0.5], {3000, n}]},\n                Show[\n                    Histogram[ms, 30, \"PDF\", ChartStyle → RGBColor[0.2, 0.65, 1.0]],\n                    Plot[PDF[NormalDistribution[2, 2 / Sqrt[n]], x], {x, Max[0, 2 - 8 / Sqrt[n]], 2 + 8 / Sqrt[n]}, PlotStyle → {Thick, Red}],\n                    PlotLabel → Style[\"n = \" <> ToString[n], 12],\n                    ImageSize → 210\n                ]\n            ],\n            {n, {2, 10, 50}}\n        ]\n    ]\n)",
+       "mime": "text/plain"
+      }
+     ],
+     "id": "19cc4c1e-1627-4e98-b0fb-fdf344d23e7a"
+    }
+   ],
+   "metadata": {}
+  },
+  {
+   "kind": 1,
+   "value": "And one quick sanity check before we move on: on clean Gaussian data ($n = 100$), which bounces around less — the **sample mean** or the **sample median**? Let's print `{SE(mean), SE(median), ratio, Sqrt[Pi/2]}`:",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "(\n    SeedRandom[2718];\n    gaussS =\n        RandomVariate[NormalDistribution[0, 1], {4000, 100}];\n        {seM, seMd} =\n        {StandardDeviation[Mean /@ gaussS], StandardDeviation[Median /@ gaussS]};\n        {seM, seMd, seMd / seM, N[Sqrt[Pi / 2]]}\n)",
+   "languageId": "wolfram",
+   "outputs": [
+    {
+     "items": [
+      {
+       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"317369\" data-output-id=\"100\" data-out-n=\"182\" data-sub-idx=\"0\" data-output-format=\"SVG\" data-output-is-graphics=\"0\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[182]= </span></div><div class=\"wl-output-content\"><img class=\"vscode-wolfram-png-output\" data-wl-img=\"h:\\\\My Drive\\\\Agents4Sunando\\\\Teaching\\\\AI_ML\\\\PKC\\\\Course\\\\Mathematica_Supplement\\\\img\\\\Unit3_Statistics_Supplement_PKC_2026\\\\wl_3nnrgur2pjhs.png\" width=\"543\" height=\"31\" src=\"img/Unit3_Statistics_Supplement_PKC_2026/wl_3nnrgur2pjhs.png\"/></div></div>",
+       "mime": "x-application/wolfram-language-html"
+      }
+     ],
+     "id": "8ed29c8d-3ff0-4696-8c5c-cab97fa42888"
+    }
+   ],
+   "metadata": {}
+  },
+  {
+   "kind": 1,
+   "value": "## 2. Listening to Time — Analyzing Time-Series Data\n\nSo far every measurement was an isolated draw — shuffling the order wouldn't change a thing. Real lab data rarely behaves like that: solar activity, room temperature, cosmic-ray counters, and drifting electronics all carry **memory in time**.\n\nLet's synthesize 18 years (216 months) of a realistic solar-activity signal by adding four pieces together: an 11-year cycle, a small annual wiggle, a gentle upward drift, and random monthly noise.",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "(\n    SeedRandom[2026];\n    tMonths =\n        Range[0, 215];\n        tsVals =\n        Max[2.0, #]&\n        /@ (\n            55\n            + 48 Sin[2 Pi (tMonths - 18) / 132.0] + 8 Sin[2 Pi tMonths / 12.0 + 0.4] + 0.08 tMonths + RandomVariate[NormalDistribution[0, 6.5], 216]\n        );\n);",
+   "languageId": "wolfram",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 1,
+   "value": "First rule of data analysis: **always look at your data!**",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "ListLinePlot[Transpose[{tMonths, tsVals}], PlotStyle → RGBColor[0.2, 0.65, 1.0], Frame → True, FrameLabel → {\"Month\", \"Activity\"}, ImageSize → 560]",
+   "languageId": "wolfram",
+   "outputs": [
+    {
+     "items": [
+      {
+       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"317369\" data-output-id=\"101\" data-out-n=\"184\" data-sub-idx=\"0\" data-output-format=\"Auto\" data-output-is-graphics=\"1\" data-cell-idx=\"29\" data-sub-start=\"0\" data-sub-end=\"0\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[184]=</span></div><div class=\"wl-output-content\"><span class=\"vscode-wolfram-gfx-marker\" style=\"display:none;\"></span><img class=\"vscode-wolfram-svg-output\" data-wl-img=\"h:\\\\My Drive\\\\Agents4Sunando\\\\Teaching\\\\AI_ML\\\\PKC\\\\Course\\\\Mathematica_Supplement\\\\img\\\\Unit3_Statistics_Supplement_PKC_2026\\\\wl_1p6dhlhomjjqy.svg\" width=\"747\" height=\"475\" src=\"img/Unit3_Statistics_Supplement_PKC_2026/wl_1p6dhlhomjjqy.svg\" data-wl-plot=\"h:\\\\My Drive\\\\Agents4Sunando\\\\Teaching\\\\AI_ML\\\\PKC\\\\Course\\\\Mathematica_Supplement\\\\img\\\\Unit3_Statistics_Supplement_PKC_2026\\\\wl2d_362ucoree589.json\" data-wl-plot-src=\"img/Unit3_Statistics_Supplement_PKC_2026/wl2d_362ucoree589.json\"/></div></div>",
+       "mime": "x-application/wolfram-language-html"
+      },
+      {
+       "data": "(* output: graphics *)\nListLinePlot[Transpose[{tMonths, tsVals}], PlotStyle → RGBColor[0.2, 0.65, 1.0], Frame → True, FrameLabel → {\"Month\", \"Activity\"}, ImageSize → 560]",
+       "mime": "text/plain"
+      }
+     ],
+     "id": "0d1666d8-791c-4862-8ce0-227c0493de76"
+    }
+   ],
+   "metadata": {}
+  },
+  {
+   "kind": 1,
+   "value": "Notice the slow wave, the jitter, and the slight upward tilt. Let's smooth out the fast wiggles with a **12-month moving average** and lay it right on top:",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "ma12 = Transpose[{Range[5.5, 209.5], MovingAverage[tsVals, 12]}];\nShow[\n    ListLinePlot[Transpose[{tMonths, tsVals}], PlotStyle → RGBColor[0.2, 0.65, 1.0]],\n    ListLinePlot[ma12, PlotStyle → {Thick, Red}],\n    Frame → True,\n    FrameLabel → {\"Month\", \"Activity\"},\n    PlotLabel → Style[\"Red curve = 12-month Moving Average\", 12],\n    ImageSize → 560\n]",
+   "languageId": "wolfram",
+   "outputs": [
+    {
+     "items": [
+      {
+       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"317369\" data-output-id=\"102\" data-out-n=\"186\" data-sub-idx=\"1\" data-output-format=\"Auto\" data-output-is-graphics=\"1\" data-cell-idx=\"31\" data-sub-start=\"1\" data-sub-end=\"8\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[186]=</span></div><div class=\"wl-output-content\"><span class=\"vscode-wolfram-gfx-marker\" style=\"display:none;\"></span><img class=\"vscode-wolfram-svg-output\" data-wl-img=\"h:\\\\My Drive\\\\Agents4Sunando\\\\Teaching\\\\AI_ML\\\\PKC\\\\Course\\\\Mathematica_Supplement\\\\img\\\\Unit3_Statistics_Supplement_PKC_2026\\\\wl_vz6wvx8ietmy.svg\" width=\"747\" height=\"492\" src=\"img/Unit3_Statistics_Supplement_PKC_2026/wl_vz6wvx8ietmy.svg\" data-wl-plot=\"h:\\\\My Drive\\\\Agents4Sunando\\\\Teaching\\\\AI_ML\\\\PKC\\\\Course\\\\Mathematica_Supplement\\\\img\\\\Unit3_Statistics_Supplement_PKC_2026\\\\wl2d_1dy98j0iatbfd.json\" data-wl-plot-src=\"img/Unit3_Statistics_Supplement_PKC_2026/wl2d_1dy98j0iatbfd.json\"/></div></div>",
+       "mime": "x-application/wolfram-language-html"
+      },
+      {
+       "data": "(* output: graphics *)\nma12 = Transpose[{Range[5.5, 209.5], MovingAverage[tsVals, 12]}];\nShow[\n    ListLinePlot[Transpose[{tMonths, tsVals}], PlotStyle → RGBColor[0.2, 0.65, 1.0]],\n    ListLinePlot[ma12, PlotStyle → {Thick, Red}],\n    Frame → True,\n    FrameLabel → {\"Month\", \"Activity\"},\n    PlotLabel → Style[\"Red curve = 12-month Moving Average\", 12],\n    ImageSize → 560\n]",
+       "mime": "text/plain"
+      }
+     ],
+     "id": "6ca1711a-9f07-4154-9704-6601677ccbe6"
+    }
+   ],
+   "metadata": {}
+  },
+  {
+   "kind": 1,
+   "value": "Let's also check if there's an overall linear drift over those 18 years using `LinearModelFit`:",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "linFitTS = LinearModelFit[Transpose[{tMonths, tsVals}], t, t];\nNormal[linFitTS]",
+   "languageId": "wolfram",
+   "outputs": [
+    {
+     "items": [
+      {
+       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"317369\" data-output-id=\"103\" data-out-n=\"188\" data-sub-idx=\"1\" data-output-format=\"SVG\" data-output-is-graphics=\"0\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[188]= </span></div><div class=\"wl-output-content\"><img class=\"vscode-wolfram-png-output\" data-wl-img=\"h:\\\\My Drive\\\\Agents4Sunando\\\\Teaching\\\\AI_ML\\\\PKC\\\\Course\\\\Mathematica_Supplement\\\\img\\\\Unit3_Statistics_Supplement_PKC_2026\\\\wl_18aid4rxssorf.png\" width=\"250\" height=\"31\" src=\"img/Unit3_Statistics_Supplement_PKC_2026/wl_18aid4rxssorf.png\"/></div></div>",
+       "mime": "x-application/wolfram-language-html"
+      }
+     ],
+     "id": "c4bc3406-dac1-4d1f-84c8-c6419a77d08c"
+    }
+   ],
+   "metadata": {}
+  },
+  {
+   "kind": 1,
+   "value": "Now for a neat trick to spot the **seasonal** wave: average every January together, every February together, and so on across all 18 years!",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "seasonalWave = Table[Mean[tsVals〚m;; - 1;;12〛] - Mean[tsVals], {m, 1, 12}];\nListLinePlot[\n    seasonalWave,\n    Mesh → All,\n    PlotStyle → {Thick, Orange},\n    Frame → True,\n    FrameLabel → {\"Month (1..12)\", \"Seasonal Offset\"},\n    PlotLabel → Style[\"Average Annual Pattern\", 12],\n    ImageSize → 520\n]",
+   "languageId": "wolfram",
+   "outputs": [
+    {
+     "items": [
+      {
+       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"317369\" data-output-id=\"104\" data-out-n=\"190\" data-sub-idx=\"1\" data-output-format=\"Auto\" data-output-is-graphics=\"1\" data-cell-idx=\"35\" data-sub-start=\"1\" data-sub-end=\"9\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[190]=</span></div><div class=\"wl-output-content\"><span class=\"vscode-wolfram-gfx-marker\" style=\"display:none;\"></span><img class=\"vscode-wolfram-svg-output\" data-wl-img=\"h:\\\\My Drive\\\\Agents4Sunando\\\\Teaching\\\\AI_ML\\\\PKC\\\\Course\\\\Mathematica_Supplement\\\\img\\\\Unit3_Statistics_Supplement_PKC_2026\\\\wl_167s1x7xadjad.svg\" width=\"693\" height=\"459\" src=\"img/Unit3_Statistics_Supplement_PKC_2026/wl_167s1x7xadjad.svg\"/></div></div>",
+       "mime": "x-application/wolfram-language-html"
+      },
+      {
+       "data": "(* output: graphics *)\nseasonalWave = Table[Mean[tsVals〚m;; - 1;;12〛] - Mean[tsVals], {m, 1, 12}];\nListLinePlot[\n    seasonalWave,\n    Mesh → All,\n    PlotStyle → {Thick, Orange},\n    Frame → True,\n    FrameLabel → {\"Month (1..12)\", \"Seasonal Offset\"},\n    PlotLabel → Style[\"Average Annual Pattern\", 12],\n    ImageSize → 520\n]",
+       "mime": "text/plain"
+      }
+     ],
+     "id": "0cdbd4fc-6750-48a0-8423-5f4e4c6bff5f"
+    }
+   ],
+   "metadata": {}
+  },
+  {
+   "kind": 1,
+   "value": "Here is the signature question of time-series analysis: **does today's value remember last month — or last year?** Let's ask `CorrelationFunction` for the lag-1 and lag-12 autocorrelations:",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "CorrelationFunction[tsVals, {{1, 12}}]",
+   "languageId": "wolfram",
+   "outputs": [
+    {
+     "items": [
+      {
+       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"317369\" data-output-id=\"105\" data-out-n=\"191\" data-sub-idx=\"0\" data-output-format=\"SVG\" data-output-is-graphics=\"0\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[191]= </span></div><div class=\"wl-output-content\"><img class=\"vscode-wolfram-png-output\" data-wl-img=\"h:\\\\My Drive\\\\Agents4Sunando\\\\Teaching\\\\AI_ML\\\\PKC\\\\Course\\\\Mathematica_Supplement\\\\img\\\\Unit3_Statistics_Supplement_PKC_2026\\\\wl_ox85oo9z5trz.png\" width=\"283\" height=\"31\" src=\"img/Unit3_Statistics_Supplement_PKC_2026/wl_ox85oo9z5trz.png\"/></div></div>",
+       "mime": "x-application/wolfram-language-html"
+      }
+     ],
+     "id": "373a3c74-7f31-45b0-b604-f8ad70368bc5"
+    }
+   ],
+   "metadata": {}
+  },
+  {
+   "kind": 1,
+   "value": "Huge memory! Let's plot the entire **Autocorrelation Function (ACF)** out to lag 36 months. The red dashed lines mark $\\pm 1.96/\\sqrt{T}$ — anything sticking out past them is a real correlation, not luck:",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "(\n    acfVals =\n        CorrelationFunction[tsVals, {0, 36}];\n        acfBand =\n        1.96 / Sqrt[N[Length[tsVals]]];\n        ListPlot[\n            Transpose[{Range[0, 36], acfVals}],\n            Filling → Axis,\n            FillingStyle → Directive[Thick, RGBColor[0.2, 0.85, 0.35]],\n            PlotStyle → RGBColor[0.2, 0.85, 0.35],\n            GridLines → {None, {-acfBand, 0, acfBand}},\n            GridLinesStyle → {Directive[Red, Dashed], Gray, Directive[Red, Dashed]},\n            Frame → True,\n            FrameLabel → {\"Lag k (months)\", \"ACF r_k\"},\n            PlotRange → {{-0.5, 36.5}, {-0.3, 1.08}},\n            ImageSize → 560\n        ]\n)",
+   "languageId": "wolfram",
+   "outputs": [
+    {
+     "items": [
+      {
+       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"317369\" data-output-id=\"106\" data-out-n=\"192\" data-sub-idx=\"0\" data-output-format=\"Auto\" data-output-is-graphics=\"1\" data-cell-idx=\"39\" data-sub-start=\"0\" data-sub-end=\"17\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[192]=</span></div><div class=\"wl-output-content\"><span class=\"vscode-wolfram-gfx-marker\" style=\"display:none;\"></span><img class=\"vscode-wolfram-svg-output\" data-wl-img=\"h:\\\\My Drive\\\\Agents4Sunando\\\\Teaching\\\\AI_ML\\\\PKC\\\\Course\\\\Mathematica_Supplement\\\\img\\\\Unit3_Statistics_Supplement_PKC_2026\\\\wl_5t5gm3sjbtm5.svg\" width=\"747\" height=\"472\" src=\"img/Unit3_Statistics_Supplement_PKC_2026/wl_5t5gm3sjbtm5.svg\"/></div></div>",
+       "mime": "x-application/wolfram-language-html"
+      },
+      {
+       "data": "(* output: graphics *)\n(\n    acfVals =\n        CorrelationFunction[tsVals, {0, 36}];\n        acfBand =\n        1.96 / Sqrt[N[Length[tsVals]]];\n        ListPlot[\n            Transpose[{Range[0, 36], acfVals}],\n            Filling → Axis,\n            FillingStyle → Directive[Thick, RGBColor[0.2, 0.85, 0.35]],\n            PlotStyle → RGBColor[0.2, 0.85, 0.35],\n            GridLines → {None, {-acfBand, 0, acfBand}},\n            GridLinesStyle → {Directive[Red, Dashed], Gray, Directive[Red, Dashed]},\n            Frame → True,\n            FrameLabel → {\"Lag k (months)\", \"ACF r_k\"},\n            PlotRange → {{-0.5, 36.5}, {-0.3, 1.08}},\n            ImageSize → 560\n        ]\n)",
+       "mime": "text/plain"
+      }
+     ],
+     "id": "efa27d87-9f5e-4f92-81b1-5619284fc635"
+    }
+   ],
+   "metadata": {}
+  },
+  {
+   "kind": 1,
+   "value": "When a series drifts over time, a classic first step toward making it **stationary** (stable mean and variance) is to look at month-to-month *changes* instead of raw levels:",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "ListLinePlot[\r\n    Differences[tsVals],\r\n    PlotStyle → RGBColor[0.85, 0.55, 1.0],\r\n    Frame → True,\r\n    FrameLabel → {\"Month\", \"Change (Y_t - Y_{t-1})\"},\r\n    PlotLabel → Style[\"First Differences — drift is gone!\", 12],\r\n    ImageSize → 560\r\n]",
+   "languageId": "wolfram",
+   "outputs": [
+    {
+     "items": [
+      {
+       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"317369\" data-output-id=\"107\" data-out-n=\"193\" data-sub-idx=\"0\" data-output-format=\"Auto\" data-output-is-graphics=\"1\" data-cell-idx=\"41\" data-sub-start=\"0\" data-sub-end=\"7\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[193]=</span></div><div class=\"wl-output-content\"><span class=\"vscode-wolfram-gfx-marker\" style=\"display:none;\"></span><img class=\"vscode-wolfram-svg-output\" data-wl-img=\"h:\\\\My Drive\\\\Agents4Sunando\\\\Teaching\\\\AI_ML\\\\PKC\\\\Course\\\\Mathematica_Supplement\\\\img\\\\Unit3_Statistics_Supplement_PKC_2026\\\\wl_p8m6j6gnwiog.svg\" width=\"747\" height=\"492\" src=\"img/Unit3_Statistics_Supplement_PKC_2026/wl_p8m6j6gnwiog.svg\" data-wl-plot=\"h:\\\\My Drive\\\\Agents4Sunando\\\\Teaching\\\\AI_ML\\\\PKC\\\\Course\\\\Mathematica_Supplement\\\\img\\\\Unit3_Statistics_Supplement_PKC_2026\\\\wl2d_1wjmuusoh6ngo.json\" data-wl-plot-src=\"img/Unit3_Statistics_Supplement_PKC_2026/wl2d_1wjmuusoh6ngo.json\"/></div></div>",
+       "mime": "x-application/wolfram-language-html"
+      },
+      {
+       "data": "(* output: graphics *)\nListLinePlot[\r\n    Differences[tsVals],\r\n    PlotStyle → RGBColor[0.85, 0.55, 1.0],\r\n    Frame → True,\r\n    FrameLabel → {\"Month\", \"Change (Y_t - Y_{t-1})\"},\r\n    PlotLabel → Style[\"First Differences — drift is gone!\", 12],\r\n    ImageSize → 560\r\n]",
+       "mime": "text/plain"
+      }
+     ],
+     "id": "d6fe2004-590b-47a3-b153-30e06d8b630c"
+    }
+   ],
+   "metadata": {}
+  },
+  {
+   "kind": 1,
+   "value": "## 3. Fitting When Physics Imposes Rules — Constrained Estimation\n\nSuppose three experiments measure the branching fractions of a particle decaying into its **only three channels**: `0.41 ± 0.04`, `0.36 ± 0.03`, and `0.29 ± 0.03`. Wait — add those three numbers up!",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "bObs = {0.41, 0.36, 0.29};\nbSig = {0.04, 0.03, 0.03};\nTotal[bObs]",
+   "languageId": "wolfram",
+   "outputs": [
+    {
+     "items": [
+      {
+       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"317369\" data-output-id=\"108\" data-out-n=\"196\" data-sub-idx=\"2\" data-output-format=\"SVG\" data-output-is-graphics=\"0\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[196]= </span></div><div class=\"wl-output-content\"><img class=\"vscode-wolfram-png-output\" data-wl-img=\"h:\\\\My Drive\\\\Agents4Sunando\\\\Teaching\\\\AI_ML\\\\PKC\\\\Course\\\\Mathematica_Supplement\\\\img\\\\Unit3_Statistics_Supplement_PKC_2026\\\\wl_etoxdo5i7clz.png\" width=\"58\" height=\"31\" src=\"img/Unit3_Statistics_Supplement_PKC_2026/wl_etoxdo5i7clz.png\"/></div></div>",
+       "mime": "x-application/wolfram-language-html"
+      }
+     ],
+     "id": "e9610b1a-bb98-4e6a-b780-436e7a612412"
+    }
+   ],
+   "metadata": {}
+  },
+  {
+   "kind": 1,
+   "value": "`1.06`! Because of measurement noise, our raw estimates don't sum to 1 — yet physics *insists* that $\\mathcal{B}_1 + \\mathcal{B}_2 + \\mathcal{B}_3 = 1$ and every $\\mathcal{B}_i \\ge 0$.\n\nFirst, let's write down the ordinary weighted $\\chi^2$:",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "bVars = {b1, b2, b3};\nchi2BR = Total[((bVars - bObs) / bSig)^2]",
+   "languageId": "wolfram",
+   "outputs": [
+    {
+     "items": [
+      {
+       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"317369\" data-output-id=\"109\" data-out-n=\"198\" data-sub-idx=\"1\" data-output-format=\"SVG\" data-output-is-graphics=\"0\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[198]= </span></div><div class=\"wl-output-content\"><img class=\"vscode-wolfram-png-output\" data-wl-img=\"h:\\\\My Drive\\\\Agents4Sunando\\\\Teaching\\\\AI_ML\\\\PKC\\\\Course\\\\Mathematica_Supplement\\\\img\\\\Unit3_Statistics_Supplement_PKC_2026\\\\wl_1alm3npd5lo7r.png\" width=\"847\" height=\"31\" src=\"img/Unit3_Statistics_Supplement_PKC_2026/wl_1alm3npd5lo7r.png\"/></div></div>",
+       "mime": "x-application/wolfram-language-html"
+      }
+     ],
+     "id": "69f7fe80-1b30-4e43-80ae-7a5245135c48"
+    }
+   ],
+   "metadata": {}
+  },
+  {
+   "kind": 1,
+   "value": "Now let's hand `chi2BR` **together with the physical rules** straight to `NMinimize`:",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "nmRes = NMinimize[{chi2BR, b1 + b2 + b3 == 1 && b1 >= 0 && b2 >= 0 && b3 >= 0}, bVars]",
+   "languageId": "wolfram",
+   "outputs": [
+    {
+     "items": [
+      {
+       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"317369\" data-output-id=\"110\" data-out-n=\"199\" data-sub-idx=\"0\" data-output-format=\"WLLatex\" data-output-is-graphics=\"0\" data-cell-idx=\"47\" data-sub-start=\"0\" data-sub-end=\"0\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[199]=</span></div><div class=\"wl-output-content\"><div class=\"vscode-wolfram-wllatex-prerendered\" data-page-width-em=\"73\" data-latex-b64=\"XGxlZnRcezEuMDU4ODIzNTI5NDExNzY4LFxsZWZ0XHtiMVx0byAwLjM4MTc2NDcwNTg4MTc1MjcsYjJcdG8gMC4zNDQxMTc2NDcwNTg3NjM4LGIzXHRvIDAuMjc0MTE3NjQ3MDU5NDgzNVxyaWdodFx9XHJpZ2h0XH0=\"><span class=\"katex-display\"><span class=\"katex\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:1em;vertical-align:-0.25em;\"></span><span class=\"minner\"><span class=\"mopen delimcenter\" style=\"top:0em;\">{</span><span class=\"mord\">1.058823529411768</span><span class=\"mpunct\">,</span><span class=\"mspace\" style=\"margin-right:0.1667em;\"></span><span class=\"minner\"><span class=\"mopen delimcenter\" style=\"top:0em;\">{</span><span class=\"mord mathnormal\">b</span><span class=\"mord\">1</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span><span class=\"mrel\">→</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span><span class=\"mord\">0.3817647058817527</span><span class=\"mpunct\">,</span><span class=\"mspace\" style=\"margin-right:0.1667em;\"></span><span class=\"mord mathnormal\">b</span><span class=\"mord\">2</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span><span class=\"mrel\">→</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span><span class=\"mord\">0.3441176470587638</span><span class=\"mpunct\">,</span><span class=\"mspace\" style=\"margin-right:0.1667em;\"></span><span class=\"mord mathnormal\">b</span><span class=\"mord\">3</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span><span class=\"mrel\">→</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span><span class=\"mord\">0.2741176470594835</span><span class=\"mclose delimcenter\" style=\"top:0em;\">}</span></span><span class=\"mclose delimcenter\" style=\"top:0em;\">}</span></span></span></span></span></span></div></div></div>",
+       "mime": "x-application/wolfram-language-html"
+      },
+      {
+       "data": "Out[199]= \\left\\{1.058823529411768,\\left\\{b1\\to 0.3817647058817527,b2\\to 0.3441176470587638,b3\\to 0.2741176470594835\\right\\}\\right\\}",
+       "mime": "text/plain"
+      }
+     ],
+     "id": "4ea39d6a-0380-4b9d-a590-518250b1697c"
+    }
+   ],
+   "metadata": {}
+  },
+  {
+   "kind": 1,
+   "value": "Can we get the exact same answer *by hand* with a **Lagrange multiplier** $\\lambda$? Define $\\mathcal{L} = \\chi^2 - \\lambda(b_1 + b_2 + b_3 - 1)$, set every partial derivative to zero, and solve!",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "lagFn = chi2BR - lam (b1 + b2 + b3 - 1);\nlagSol = First @ Solve[Join[Thread[D[lagFn, {bVars}] == 0], {b1 + b2 + b3 == 1}], Join[bVars, {lam}]]",
+   "languageId": "wolfram",
+   "outputs": [
+    {
+     "items": [
+      {
+       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"317369\" data-output-id=\"111\" data-out-n=\"201\" data-sub-idx=\"1\" data-output-format=\"SVG\" data-output-is-graphics=\"0\" data-cell-idx=\"49\" data-sub-start=\"1\" data-sub-end=\"1\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[201]=</span></div><div class=\"wl-output-content\"><img class=\"vscode-wolfram-png-output\" data-wl-img=\"h:\\\\My Drive\\\\Agents4Sunando\\\\Teaching\\\\AI_ML\\\\PKC\\\\Course\\\\Mathematica_Supplement\\\\img\\\\Unit3_Statistics_Supplement_PKC_2026\\\\wl_1l3jmnx92d2az.png\" width=\"821\" height=\"31\" src=\"img/Unit3_Statistics_Supplement_PKC_2026/wl_1l3jmnx92d2az.png\"/></div></div>",
+       "mime": "x-application/wolfram-language-html"
+      }
+     ],
+     "id": "990e0bf7-1cd6-4902-91ca-1918af131991"
+    }
+   ],
+   "metadata": {}
+  },
+  {
+   "kind": 1,
+   "value": "Here's the second table in the notebook, putting all three side by side. Look closely at **which** channel moved the most (`0.41 → 0.382`): the one with the largest error bar (`0.04`)!",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "With[\n    {bNM = bVars /. nmRes〚2〛, bLag = bVars /. lagSol},\n    Grid[\n        {\n            {\"Method\", \"B_1 (+-0.04)\", \"B_2 (+-0.03)\", \"B_3 (+-0.03)\", \"Sum\", \"chi^2\"},\n            {\"Raw measurements\", 0.41, 0.36, 0.29, Total[bObs], 0},\n            {\"NMinimize (constrained)\", bNM〚1〛, bNM〚2〛, bNM〚3〛, Total[bNM], nmRes〚1〛},\n            {\"Lagrange multiplier\", bLag〚1〛, bLag〚2〛, bLag〚3〛, Total[bLag], chi2BR /. lagSol}\n        },\n        Frame → All,\n        Alignment → Left,\n        Background → {None, {1 → nPurple}}\n    ]\n]",
+   "languageId": "wolfram",
+   "outputs": [
+    {
+     "items": [
+      {
+       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"317369\" data-output-id=\"112\" data-out-n=\"202\" data-sub-idx=\"0\" data-output-format=\"SVG\" data-output-is-graphics=\"0\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[202]= </span></div><div class=\"wl-output-content\"><img class=\"vscode-wolfram-png-output\" data-wl-img=\"h:\\\\My Drive\\\\Agents4Sunando\\\\Teaching\\\\AI_ML\\\\PKC\\\\Course\\\\Mathematica_Supplement\\\\img\\\\Unit3_Statistics_Supplement_PKC_2026\\\\wl_145mw1inlzzki.png\" width=\"1100\" height=\"145\" src=\"img/Unit3_Statistics_Supplement_PKC_2026/wl_145mw1inlzzki.png\"/></div></div>",
+       "mime": "x-application/wolfram-language-html"
+      }
+     ],
+     "id": "a75f6524-6176-4b5a-a27c-f5d39ac3995a"
+    }
+   ],
+   "metadata": {}
+  },
+  {
+   "kind": 1,
+   "value": "### Seeing Lagrange Multipliers with Your Eyes\n\nIn 2D, the constrained best fit is simply the spot where an expanding $\\chi^2$ contour **first kisses** the constraint line $\\theta_1 + \\theta_2 = 1$ (tangent point!):",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "(\n    tObs =\n        {0.72, 0.48};\n        tSig =\n        {0.14, 0.08};\n        chi2T =\n        ((t1 - tObs〚1〛) / tSig〚1〛)^2 + ((t2 - tObs〚2〛) / tSig〚2〛)^2;\n        tRes =\n        NMinimize[{chi2T, t1 + t2 == 1}, {t1, t2}];\n        tCon =\n        {t1, t2} /. tRes〚2〛;\n        Show[\n            ContourPlot[\n                chi2T,\n                {t1, 0.25, 1.05},\n                {t2, 0.15, 0.85},\n                Contours → {1.0, tRes〚1〛, 2.3, 6.0},\n                ContourShading → False,\n                ContourStyle → {Cyan, Directive[Thick, Yellow], Green, Orange},\n                ContourLabels → All,\n                Frame → True,\n                FrameLabel → {\"theta_1\", \"theta_2\"},\n                PlotLabel → Style[\"Yellow contour kisses the red constraint line!\", 12]\n            ],\n            Plot[1 - t1, {t1, 0.25, 0.90}, PlotStyle → Directive[Thick, Red]],\n            Graphics[{White, PointSize[0.025], Point[tObs], Red, PointSize[0.032], Point[tCon]}],\n            ImageSize → 520\n        ]\n)",
+   "languageId": "wolfram",
+   "outputs": [
+    {
+     "items": [
+      {
+       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"317369\" data-output-id=\"113\" data-out-n=\"203\" data-sub-idx=\"0\" data-output-format=\"Auto\" data-output-is-graphics=\"1\" data-cell-idx=\"53\" data-sub-start=\"0\" data-sub-end=\"28\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[203]=</span></div><div class=\"wl-output-content\"><span class=\"vscode-wolfram-gfx-marker\" style=\"display:none;\"></span><img class=\"vscode-wolfram-svg-output\" data-wl-img=\"h:\\\\My Drive\\\\Agents4Sunando\\\\Teaching\\\\AI_ML\\\\PKC\\\\Course\\\\Mathematica_Supplement\\\\img\\\\Unit3_Statistics_Supplement_PKC_2026\\\\wl_11r8gw0cki6q9.svg\" width=\"693\" height=\"708\" src=\"img/Unit3_Statistics_Supplement_PKC_2026/wl_11r8gw0cki6q9.svg\" data-wl-plot=\"h:\\\\My Drive\\\\Agents4Sunando\\\\Teaching\\\\AI_ML\\\\PKC\\\\Course\\\\Mathematica_Supplement\\\\img\\\\Unit3_Statistics_Supplement_PKC_2026\\\\wl2d_m4gynsr47801.json\" data-wl-plot-src=\"img/Unit3_Statistics_Supplement_PKC_2026/wl2d_m4gynsr47801.json\"/></div></div>",
+       "mime": "x-application/wolfram-language-html"
+      },
+      {
+       "data": "(* output: graphics *)\n(\n    tObs =\n        {0.72, 0.48};\n        tSig =\n        {0.14, 0.08};\n        chi2T =\n        ((t1 - tObs〚1〛) / tSig〚1〛)^2 + ((t2 - tObs〚2〛) / tSig〚2〛)^2;\n        tRes =\n        NMinimize[{chi2T, t1 + t2 == 1}, {t1, t2}];\n        tCon =\n        {t1, t2} /. tRes〚2〛;\n        Show[\n            ContourPlot[\n                chi2T,\n                {t1, 0.25, 1.05},\n                {t2, 0.15, 0.85},\n                Contours → {1.0, tRes〚1〛, 2.3, 6.0},\n                ContourShading → False,\n                ContourStyle → {Cyan, Directive[Thick, Yellow], Green, Orange},\n                ContourLabels → All,\n                Frame → True,\n                FrameLabel → {\"theta_1\", \"theta_2\"},\n                PlotLabel → Style[\"Yellow contour kisses the red constraint line!\", 12]\n            ],\n            Plot[1 - t1, {t1, 0.25, 0.90}, PlotStyle → Directive[Thick, Red]],\n            Graphics[{White, PointSize[0.025], Point[tObs], Red, PointSize[0.032], Point[tCon]}],\n            ImageSize → 520\n        ]\n)",
+       "mime": "text/plain"
+      }
+     ],
+     "id": "e723c4db-7d3d-4dad-b28a-dbc92bd38a74"
+    }
+   ],
+   "metadata": {}
+  },
+  {
+   "kind": 1,
+   "value": "And what if an **inequality** bound actually kicks in? Suppose a noisy measurement gives a slightly *negative* branching fraction `-0.01` for a rare channel. Watch `NMinimize` pin it cleanly to `0`:",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "NMinimize[{Total[({b1, b2, b3} - {0.62, 0.42, -0.01})^2 / {0.03, 0.03, 0.02}^2], b1 + b2 + b3 == 1 && b1 >= 0 && b2 >= 0 && b3 >= 0}, {b1, b2, b3}]\r\n// Chop[#, 10^ -9]&",
+   "languageId": "wolfram",
+   "outputs": [
+    {
+     "items": [
+      {
+       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"317369\" data-output-id=\"114\" data-out-n=\"204\" data-sub-idx=\"0\" data-output-format=\"SVG\" data-output-is-graphics=\"0\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[204]= </span></div><div class=\"wl-output-content\"><img class=\"vscode-wolfram-png-output\" data-wl-img=\"h:\\\\My Drive\\\\Agents4Sunando\\\\Teaching\\\\AI_ML\\\\PKC\\\\Course\\\\Mathematica_Supplement\\\\img\\\\Unit3_Statistics_Supplement_PKC_2026\\\\wl_15oircfj2oez6.png\" width=\"516\" height=\"31\" src=\"img/Unit3_Statistics_Supplement_PKC_2026/wl_15oircfj2oez6.png\"/></div></div>",
+       "mime": "x-application/wolfram-language-html"
+      }
+     ],
+     "id": "f28c89b3-d0b2-45a2-9f7d-db13de8ad1b4"
+    }
+   ],
+   "metadata": {}
+  },
+  {
+   "kind": 1,
+   "value": "## 4. Counting Experiments — Pearson $\\chi^2$ Tests\n\nSomeone hands you a die and you roll it **120 times**. If the die is fair, you expect `20` of each face. Here's what actually came up:",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "obsDie = {12, 18, 22, 16, 19, 33};\nexpDie = ConstantArray[20.0, 6];\nBarChart[\n    Transpose[{obsDie, expDie}],\n    ChartLabels → {{\"1\", \"2\", \"3\", \"4\", \"5\", \"6\"}, None},\n    ChartLegends → {\"Observed\", \"Expected (20)\"},\n    ChartStyle → {RGBColor[0.2, 0.65, 1.0], Gray},\n    Frame → True,\n    FrameLabel → {\"Die Face\", \"Count\"},\n    ImageSize → 500\n]",
+   "languageId": "wolfram",
+   "outputs": [
+    {
+     "items": [
+      {
+       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"317369\" data-output-id=\"115\" data-out-n=\"207\" data-sub-idx=\"2\" data-output-format=\"Auto\" data-output-is-graphics=\"1\" data-cell-idx=\"57\" data-sub-start=\"2\" data-sub-end=\"10\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[207]=</span></div><div class=\"wl-output-content\"><span class=\"vscode-wolfram-gfx-marker\" style=\"display:none;\"></span><img class=\"vscode-wolfram-svg-output\" data-wl-img=\"h:\\\\My Drive\\\\Agents4Sunando\\\\Teaching\\\\AI_ML\\\\PKC\\\\Course\\\\Mathematica_Supplement\\\\img\\\\Unit3_Statistics_Supplement_PKC_2026\\\\wl_pbj9c5uew8xu.svg\" width=\"815\" height=\"433\" src=\"img/Unit3_Statistics_Supplement_PKC_2026/wl_pbj9c5uew8xu.svg\"/></div></div>",
+       "mime": "x-application/wolfram-language-html"
+      },
+      {
+       "data": "(* output: graphics *)\nobsDie = {12, 18, 22, 16, 19, 33};\nexpDie = ConstantArray[20.0, 6];\nBarChart[\n    Transpose[{obsDie, expDie}],\n    ChartLabels → {{\"1\", \"2\", \"3\", \"4\", \"5\", \"6\"}, None},\n    ChartLegends → {\"Observed\", \"Expected (20)\"},\n    ChartStyle → {RGBColor[0.2, 0.65, 1.0], Gray},\n    Frame → True,\n    FrameLabel → {\"Die Face\", \"Count\"},\n    ImageSize → 500\n]",
+       "mime": "text/plain"
+      }
+     ],
+     "id": "5f5bb474-d6c5-40e1-8be1-4d9119066362"
+    }
+   ],
+   "metadata": {}
+  },
+  {
+   "kind": 1,
+   "value": "Those 33 sixes look suspicious! Let's compute Pearson's $\\chi^2 = \\sum (O_i - E_i)^2 / E_i$ directly:",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "chi2Die = Total[(obsDie - expDie)^2 / expDie]",
+   "languageId": "wolfram",
+   "outputs": [
+    {
+     "items": [
+      {
+       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"317369\" data-output-id=\"116\" data-out-n=\"208\" data-sub-idx=\"0\" data-output-format=\"SVG\" data-output-is-graphics=\"0\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[208]= </span></div><div class=\"wl-output-content\"><img class=\"vscode-wolfram-png-output\" data-wl-img=\"h:\\\\My Drive\\\\Agents4Sunando\\\\Teaching\\\\AI_ML\\\\PKC\\\\Course\\\\Mathematica_Supplement\\\\img\\\\Unit3_Statistics_Supplement_PKC_2026\\\\wl_13aulp5lnkxr3.png\" width=\"58\" height=\"31\" src=\"img/Unit3_Statistics_Supplement_PKC_2026/wl_13aulp5lnkxr3.png\"/></div></div>",
+       "mime": "x-application/wolfram-language-html"
+      }
+     ],
+     "id": "5bab3f29-2737-40cb-bbb6-a8bb3946e759"
+    }
+   ],
+   "metadata": {}
+  },
+  {
+   "kind": 1,
+   "value": "How often would a genuinely fair die give $\\chi^2 \\ge 12.9$ by pure luck? With 6 bins whose total is fixed at 120, only `6 - 1 = 5` counts are free ($\\nu = 5$):",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "SurvivalFunction[ChiSquareDistribution[5], chi2Die]",
+   "languageId": "wolfram",
+   "outputs": [
+    {
+     "items": [
+      {
+       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"317369\" data-output-id=\"117\" data-out-n=\"209\" data-sub-idx=\"0\" data-output-format=\"SVG\" data-output-is-graphics=\"0\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[209]= </span></div><div class=\"wl-output-content\"><img class=\"vscode-wolfram-png-output\" data-wl-img=\"h:\\\\My Drive\\\\Agents4Sunando\\\\Teaching\\\\AI_ML\\\\PKC\\\\Course\\\\Mathematica_Supplement\\\\img\\\\Unit3_Statistics_Supplement_PKC_2026\\\\wl_75ubepfyq1kk.png\" width=\"129\" height=\"31\" src=\"img/Unit3_Statistics_Supplement_PKC_2026/wl_75ubepfyq1kk.png\"/></div></div>",
+       "mime": "x-application/wolfram-language-html"
+      }
+     ],
+     "id": "11fbddcb-7660-4a01-a179-371ca6f8d9c9"
+    }
+   ],
+   "metadata": {}
+  },
+  {
+   "kind": 1,
+   "value": "Only a ~2.4% chance! Most physicists would raise an eyebrow and suspect a loaded die.\n\n### Watch Out for Estimated Parameters!\n\nSuppose you bin **130 Geiger-Müller counts** into 6 bins (`k = 0, 1, 2, 3, 4, and >=5`) and compare against a Poisson distribution whose mean $\\hat{\\lambda} = 2.0$ you estimated from the *same* data. That costs you **one extra degree of freedom**, so $\\nu = 6 - 1 - 1 = 4$:",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "obsPois = {18, 34, 36, 22, 11, 9};\nexpPois = Total[obsPois] Join[Table[PDF[PoissonDistribution[2.0], k], {k, 0, 4}], {SurvivalFunction[PoissonDistribution[2.0], 4]}];\nchi2Pois = Total[(obsPois - expPois)^2 / expPois];\n{\"chi2\" → chi2Pois, \"dof\" → 4, \"pValue\" → SurvivalFunction[ChiSquareDistribution[4], chi2Pois]}",
+   "languageId": "wolfram",
+   "outputs": [
+    {
+     "items": [
+      {
+       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"317369\" data-output-id=\"118\" data-out-n=\"213\" data-sub-idx=\"3\" data-output-format=\"SVG\" data-output-is-graphics=\"0\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[213]= </span></div><div class=\"wl-output-content\"><img class=\"vscode-wolfram-png-output\" data-wl-img=\"h:\\\\My Drive\\\\Agents4Sunando\\\\Teaching\\\\AI_ML\\\\PKC\\\\Course\\\\Mathematica_Supplement\\\\img\\\\Unit3_Statistics_Supplement_PKC_2026\\\\wl_qo0rkj01pomc.png\" width=\"605\" height=\"31\" src=\"img/Unit3_Statistics_Supplement_PKC_2026/wl_qo0rkj01pomc.png\"/></div></div>",
+       "mime": "x-application/wolfram-language-html"
+      }
+     ],
+     "id": "dd5890ac-27de-4f22-b83e-5e0e3630199f"
+    }
+   ],
+   "metadata": {}
+  },
+  {
+   "kind": 1,
+   "value": "### Testing Independence in a Contingency Table\n\nNow suppose you record two labels per collision event: which **detector trigger** fired (rows: A, B, C) and which **event topology** appeared (columns: 1, 2, 3). Are they independent? Let's compute what pure independence ($E_{ij} = R_i C_j / N$) would predict and place both tables side by side (our third and final table!):",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "contTbl = {{82, 24, 14}, {35, 68, 22}, {18, 29, 58}};\nnCont = Total[contTbl, 2];\nexpTbl = Outer[Times, Total /@ contTbl, Total[contTbl]] / N[nCont];\nRow[\n    {\n        Grid[\n            Prepend[contTbl, {\"Obs.\", \"T1\", \"T2\", \"T3\"}] // MapIndexed[If[#2〚1〛 == 1, #1, Prepend[#1, \"Trig \" <> {\"A\", \"B\", \"C\"}〚#2〚1〛 - 1〛]]&, #]&,\n            Frame → All,\n            Background → {None, {1 → nBlue}}\n        ],\n        Spacer[24],\n        Grid[\n            Prepend[Map[ToString[NumberForm[#, {Infinity, 1}]]&, expTbl, {2}], {\"Exp.\", \"T1\", \"T2\", \"T3\"}]\n            // MapIndexed[If[#2〚1〛 == 1, #1, Prepend[#1, \"Trig \" <> {\"A\", \"B\", \"C\"}〚#2〚1〛 - 1〛]]&, #]&,\n            Frame → All,\n            Background → {None, {1 → nGreen}}\n        ]\n    }\n]",
+   "languageId": "wolfram",
+   "outputs": [
+    {
+     "items": [
+      {
+       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"317369\" data-output-id=\"119\" data-out-n=\"217\" data-sub-idx=\"3\" data-output-format=\"SVG\" data-output-is-graphics=\"0\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[217]= </span></div><div class=\"wl-output-content\"><img class=\"vscode-wolfram-png-output\" data-wl-img=\"h:\\\\My Drive\\\\Agents4Sunando\\\\Teaching\\\\AI_ML\\\\PKC\\\\Course\\\\Mathematica_Supplement\\\\img\\\\Unit3_Statistics_Supplement_PKC_2026\\\\wl_h5k87kf3qvy2.png\" width=\"586\" height=\"146\" src=\"img/Unit3_Statistics_Supplement_PKC_2026/wl_h5k87kf3qvy2.png\"/></div></div>",
+       "mime": "x-application/wolfram-language-html"
+      }
+     ],
+     "id": "a7132c10-c388-4758-b26d-4f106f695ebf"
+    }
+   ],
+   "metadata": {}
+  },
+  {
+   "kind": 1,
+   "value": "Those diagonal cells (`82`, `68`, `58`) are clearly way bigger than independence predicts! Let's compute $\\chi^2$, $\\nu = (3-1)(3-1) = 4$, the $p$-value, and **Cramér's $V$** (0 = independent, 1 = completely linked):",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "chi2Ind = Total[(contTbl - expTbl)^2 / expTbl, 2];\ncramersV = Sqrt[chi2Ind / (nCont (Min[Dimensions[contTbl]] - 1))];\n{\"chi2\" → chi2Ind, \"dof\" → 4, \"pValue\" → SurvivalFunction[ChiSquareDistribution[4], chi2Ind], \"CramersV\" → cramersV}",
+   "languageId": "wolfram",
+   "outputs": [
+    {
+     "items": [
+      {
+       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"317369\" data-output-id=\"120\" data-out-n=\"220\" data-sub-idx=\"2\" data-output-format=\"SVG\" data-output-is-graphics=\"0\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[220]= </span></div><div class=\"wl-output-content\"><img class=\"vscode-wolfram-png-output\" data-wl-img=\"h:\\\\My Drive\\\\Agents4Sunando\\\\Teaching\\\\AI_ML\\\\PKC\\\\Course\\\\Mathematica_Supplement\\\\img\\\\Unit3_Statistics_Supplement_PKC_2026\\\\wl_1ni85h8j15fhi.png\" width=\"947\" height=\"35\" src=\"img/Unit3_Statistics_Supplement_PKC_2026/wl_1ni85h8j15fhi.png\"/></div></div>",
+       "mime": "x-application/wolfram-language-html"
+      }
+     ],
+     "id": "e690c773-68ee-4aa6-b47c-7342566c499c"
+    }
+   ],
+   "metadata": {}
+  },
+  {
+   "kind": 1,
+   "value": "## 5. Quick Hands-On Puzzles (Try Tweaking These!)\n\nTo make experimentation effortless, here are three tiny one-line helpers you can reuse on any new lab dataset:",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "(\n    ClearAll[pearsonGoF, contingencyChi2, constrainedFit];\n    pearsonGoF[obs_, exp_, ddof_:0] :=\n        With[\n            {c = Total[(obs - exp)^2 / exp], d = Length[obs] - 1 - ddof},\n            {\"chi2\" → N[c], \"dof\" → d, \"pValue\" → N[SurvivalFunction[ChiSquareDistribution[d], c]]}\n        ];\n        contingencyChi2[m_] :=\n        With[\n            {n = Total[m, 2], e = Outer[Times, Total /@ m, Total[m]] / N[Total[m, 2]]},\n            With[\n                {c = Total[(m - e)^2 / e, 2], d = (Length[m] - 1) (Length[m〚1〛] - 1)},\n                {\n                    \"chi2\" → N[c],\n                    \"dof\" → d,\n                    \"pValue\" → N[SurvivalFunction[ChiSquareDistribution[d], c]],\n                    \"CramersV\" → N[Sqrt[c / (n (Min[Dimensions[m]] - 1))]]\n                }\n            ]\n        ];\n        constrainedFit[obs_, sig_, target_] :=\n        With[\n            {v = Table[Unique[\"p\"], {Length[obs]}]},\n            With[\n                {sol = NMinimize[{Total[((v - obs) / sig)^2], Total[v] == target && And @@ Thread[v >= 0]}, v]},\n                {\"bestFit\" → (v /. sol〚2〛), \"chi2\" → sol〚1〛}\n            ]\n        ];\n);",
+   "languageId": "wolfram",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 1,
+   "value": "**Puzzle 1 — Triangle angles:** You measure `{61.2°, 58.9°, 60.8°}` with errors `{0.5°, 0.4°, 0.6°}`. Notice they add up to `180.9°`! What are the best physical angles summing to `180°`?",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "constrainedFit[{61.2, 58.9, 60.8}, {0.5, 0.4, 0.6}, 180]",
+   "languageId": "wolfram",
+   "outputs": [
+    {
+     "items": [
+      {
+       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"317369\" data-output-id=\"121\" data-out-n=\"222\" data-sub-idx=\"0\" data-output-format=\"SVG\" data-output-is-graphics=\"0\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[222]= </span></div><div class=\"wl-output-content\"><img class=\"vscode-wolfram-png-output\" data-wl-img=\"h:\\\\My Drive\\\\Agents4Sunando\\\\Teaching\\\\AI_ML\\\\PKC\\\\Course\\\\Mathematica_Supplement\\\\img\\\\Unit3_Statistics_Supplement_PKC_2026\\\\wl_1wj925ikss8ii.png\" width=\"741\" height=\"31\" src=\"img/Unit3_Statistics_Supplement_PKC_2026/wl_1wj925ikss8ii.png\"/></div></div>",
+       "mime": "x-application/wolfram-language-html"
+      }
+     ],
+     "id": "5a174b63-e43d-4cbc-98e2-e98c37fae6f3"
+    }
+   ],
+   "metadata": {}
+  },
+  {
+   "kind": 1,
+   "value": "**Puzzle 2 — Evening lab fatigue?** Pass/fail calibration counts across Morning, Afternoon, and Evening shifts are `{{45, 5}, {38, 12}, {29, 21}}`. Is shift independent of calibration success?",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "contingencyChi2[{{45, 5}, {38, 12}, {29, 21}}]",
+   "languageId": "wolfram",
+   "outputs": [
+    {
+     "items": [
+      {
+       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"317369\" data-output-id=\"122\" data-out-n=\"223\" data-sub-idx=\"0\" data-output-format=\"WLLatex\" data-output-is-graphics=\"0\" data-cell-idx=\"73\" data-sub-start=\"0\" data-sub-end=\"0\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[223]=</span></div><div class=\"wl-output-content\"><div class=\"vscode-wolfram-wllatex-prerendered\" data-page-width-em=\"73\" data-latex-b64=\"XGxlZnRce1x0ZXh0e2NoaTJ9XHRvIDEzLjYwNDMyMzMwODI3MDY3NixcdGV4dHtkb2Z9XHRvIDIsXHRleHR7cFZhbHVlfVx0byAwLjAwMTExMTM3MDE1MTUxMjI1NyxcdGV4dHtDcmFtZXJzVn1cdG8gMC4zMDExNTY5MTcxMDc2ODQxXHJpZ2h0XH0=\"><span class=\"katex-display\"><span class=\"katex\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:1em;vertical-align:-0.25em;\"></span><span class=\"minner\"><span class=\"mopen delimcenter\" style=\"top:0em;\">{</span><span class=\"mord text\"><span class=\"mord\">chi2</span></span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span><span class=\"mrel\">→</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span><span class=\"mord\">13.604323308270676</span><span class=\"mpunct\">,</span><span class=\"mspace\" style=\"margin-right:0.1667em;\"></span><span class=\"mord text\"><span class=\"mord\">dof</span></span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span><span class=\"mrel\">→</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span><span class=\"mord\">2</span><span class=\"mpunct\">,</span><span class=\"mspace\" style=\"margin-right:0.1667em;\"></span><span class=\"mord text\"><span class=\"mord\">pValue</span></span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span><span class=\"mrel\">→</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span><span class=\"mord\">0.001111370151512257</span><span class=\"mpunct\">,</span><span class=\"mspace\" style=\"margin-right:0.1667em;\"></span><span class=\"mord text\"><span class=\"mord\">CramersV</span></span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span><span class=\"mrel\">→</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span><span class=\"mord\">0.3011569171076841</span><span class=\"mclose delimcenter\" style=\"top:0em;\">}</span></span></span></span></span></span></div></div></div>",
+       "mime": "x-application/wolfram-language-html"
+      },
+      {
+       "data": "Out[223]= \\left\\{\\text{chi2}\\to 13.604323308270676,\\text{dof}\\to 2,\\text{pValue}\\to 0.001111370151512257,\\text{CramersV}\\to 0.3011569171076841\\right\\}",
+       "mime": "text/plain"
+      }
+     ],
+     "id": "5a618ccd-f0fa-4f27-9b77-4049383f0a80"
+    }
+   ],
+   "metadata": {}
+  },
+  {
+   "kind": 1,
+   "value": "**Puzzle 3 — Do 1,000 simulated Gaussians pass a 10-bin $\\chi^2$ test?** We estimate $\\hat{\\mu}$ and $\\hat{\\sigma}$ from the data (`ddof = 2`), so $\\nu = 10 - 1 - 2 = 7$:",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "(\n    SeedRandom[99];\n    gEx =\n        RandomVariate[NormalDistribution[0, 1], 1000];\n        gEdges =\n        Join[{-Infinity}, Table[InverseCDF[NormalDistribution[Mean[gEx], StandardDeviation[gEx]], q], {q, 0.1, 0.9, 0.1}], {Infinity}];\n        pearsonGoF[BinCounts[gEx, {gEdges}], ConstantArray[100.0, 10], 2]\n)",
+   "languageId": "wolfram",
+   "outputs": [
+    {
+     "items": [
+      {
+       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"317369\" data-output-id=\"123\" data-out-n=\"224\" data-sub-idx=\"0\" data-output-format=\"SVG\" data-output-is-graphics=\"0\" data-cell-idx=\"75\" data-sub-start=\"0\" data-sub-end=\"7\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[224]=</span></div><div class=\"wl-output-content\"><img class=\"vscode-wolfram-png-output\" data-wl-img=\"h:\\\\My Drive\\\\Agents4Sunando\\\\Teaching\\\\AI_ML\\\\PKC\\\\Course\\\\Mathematica_Supplement\\\\img\\\\Unit3_Statistics_Supplement_PKC_2026\\\\wl_11x6dlko8eo72.png\" width=\"534\" height=\"31\" src=\"img/Unit3_Statistics_Supplement_PKC_2026/wl_11x6dlko8eo72.png\"/></div></div>",
+       "mime": "x-application/wolfram-language-html"
+      }
+     ],
+     "id": "7166a6b5-316e-4861-84c7-7cf60d05f3ff"
+    }
+   ],
+   "metadata": {}
+  },
+  {
+   "kind": 1,
+   "value": "**Puzzle 4 — Catching Bessel's $(N-1)$ bias red-handed:** Draw 10,000 tiny samples of size `n = 8` from $\\mathcal{N}(0, 2)$ (true variance = `4`). Compare the average when dividing by `N` versus `N - 1`:",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "(\n    SeedRandom[55];\n    tiny =\n        RandomVariate[NormalDistribution[0, 2], {10000, 8}];\n        {\"divideByN\" → Mean[Map[Mean[(# - Mean[#])^2]&, tiny]], \"divideByNminus1\" → Mean[Variance /@ tiny], \"trueVariance\" → 4.0}\n)",
+   "languageId": "wolfram",
+   "outputs": [
+    {
+     "items": [
+      {
+       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"317369\" data-output-id=\"124\" data-out-n=\"225\" data-sub-idx=\"0\" data-output-format=\"SVG\" data-output-is-graphics=\"0\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[225]= </span></div><div class=\"wl-output-content\"><img class=\"vscode-wolfram-png-output\" data-wl-img=\"h:\\\\My Drive\\\\Agents4Sunando\\\\Teaching\\\\AI_ML\\\\PKC\\\\Course\\\\Mathematica_Supplement\\\\img\\\\Unit3_Statistics_Supplement_PKC_2026\\\\wl_1q1efst1q20kx.png\" width=\"920\" height=\"31\" src=\"img/Unit3_Statistics_Supplement_PKC_2026/wl_1q1efst1q20kx.png\"/></div></div>",
+       "mime": "x-application/wolfram-language-html"
+      }
+     ],
+     "id": "1fa2052a-c63b-42ce-a67c-a70420b14ae4"
+    }
+   ],
+   "metadata": {}
+  }
+ ],
+ "metadata": {
+  "createdBy": "wolfbook_newNotebook",
+  "createdAt": "2026-12-31T03:23:08.860Z"
+ }
+}

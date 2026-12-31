@@ -1,0 +1,110 @@
+---
+title: "Appendix A1: Mathematica ↔ Python Rosetta Stone"
+appendix: "A1"
+audience: "Students & Instructors transitioning from Wolfram Language to Python"
+---
+
+# Appendix A1: Mathematica ↔ Python Rosetta Stone
+
+**Back to:** [Course Portal](../README.md) · **WolfBook Supplement:** [Unit3_Statistics_Supplement_PKC_2026.wb](../Mathematica_Supplement/Unit3_Statistics_Supplement_PKC_2026.wb)
+
+Every Python notebook in this course (`NB00`–`NB09`) faithfully mirrors Dr. Sunando K. Patra's Mathematica/WolfBook classroom notebooks (`HandsOn_SunandoPatra_PKC_2026.wb`, `Unit3_Statistics_Supplement_PKC_2026.wb`, and the `OMRGroup/*.nb` series). Whether you are checking an equation in Mathematica or porting your own research code to Google Colab, use this side-by-side guide as your quick translation sheet.
+
+---
+
+## 1. Core Arrays, Randomness & Interactive Plotting
+
+| Task | Mathematica / WolfBook | Python (`NumPy` / `Matplotlib` / `ipywidgets`) |
+|---|---|---|
+| Equally spaced grid | `Range[0, 10, 0.5]` / `Subdivide[0, 10, 20]` | `np.arange(0, 10.1, 0.5)` / `np.linspace(0, 10, 21)` |
+| Reproducible PRNG seed | `SeedRandom[1234]` | `rng = np.random.default_rng(1234)` |
+| Random draws | `RandomVariate[NormalDistribution[5, 1], 1000]` | `rng.normal(5.0, 1.0, size=1000)` |
+| List mapping | `f /@ list` or `Table[f[x], {x, list}]` | Vectorized `f(arr)` or `[f(x) for x in lst]` |
+| Matrix multiplication | `A . B` | `A @ B` (or `np.matmul(A, B)`) |
+| Density histogram | `Histogram[data, {bw}, "PDF"]` | `plt.hist(data, bins=..., density=True)` |
+| Scatter / overlay plots | `Show[ListPlot[...], Plot[...]]` | Call `plt.scatter(...)` and `plt.plot(...)` on the same axes |
+| Interactive slider | `Manipulate[expr, {p, 0.1, 0.9}]` | `ipywidgets.interact(fn, p=(0.1, 0.9, 0.05))` |
+| Array shape / rank | `Dimensions[tensor]` / `TensorRank[tensor]` | `arr.shape` / `arr.ndim` |
+
+---
+
+## 2. Probability, Distributions & Descriptive Statistics (`NB01`–`NB02`)
+
+| Task | Mathematica / WolfBook | Python (`NumPy` / `SciPy`) |
+|---|---|---|
+| Normal distribution | `NormalDistribution[mu, sigma]` | `scipy.stats.norm(loc=mu, scale=sigma)` |
+| Noncentral $F$ | `NoncentralFRatioDistribution[d1, d2, nc]` | `scipy.stats.ncf(dfn=d1, dfd=d2, nc=nc)` |
+| PDF, CDF, Quantile | `PDF[d, x]`, `CDF[d, x]`, `InverseCDF[d, q]` | `d.pdf(x)`, `d.cdf(x)`, `d.ppf(q)` |
+| Upper-tail survival ($p$-value) | `1 - CDF[d, x]` or `SurvivalFunction[d, x]` | `d.sf(x)` *(preferred — avoids cancellation!)* |
+| Sample mean & median | `Mean[x]`, `Median[x]` | `np.mean(x)`, `np.median(x)` |
+| Sample variance & std (Bessel $N-1$) | `Variance[x]`, `StandardDeviation[x]` | `np.var(x, ddof=1)`, `np.std(x, ddof=1)` |
+| Skewness & excess kurtosis | `Skewness[x]`, `Kurtosis[x] - 3` | `scipy.stats.skew(x)`, `scipy.stats.kurtosis(x)` |
+| 2D Gaussian | `BinormalDistribution[{mx,my}, {sx,sy}, rho]` | `scipy.stats.multivariate_normal(mean, cov)` |
+| Covariance & correlation | `Covariance[X]`, `Correlation[X]` | `np.cov(X, rowvar=False)`, `np.corrcoef(X, rowvar=False)` |
+
+---
+
+## 3. Time Series, Parameter Estimation & $\chi^2$ Tests (`NB02`–`NB04`)
+
+| Task | Mathematica / WolfBook | Python (`SciPy` / `Statsmodels`) |
+|---|---|---|
+| Moving average | `MovingAverage[y, k]` | `pd.Series(y).rolling(k).mean()` |
+| Autocorrelation (ACF) | `CorrelationFunction[ts, {0, lag}]` | `statsmodels.tsa.stattools.acf(y, nlags=lag)` |
+| Trend / seasonal decomposition | `TimeSeries` + smoothing / residual | `statsmodels.tsa.seasonal.seasonal_decompose(...)` |
+| Unconstrained optimization | `NMinimize[f[x], x]` / `FindMinimum[...]` | `scipy.optimize.minimize(f, x0=...)` |
+| Constrained optimization | `NMinimize[{f, g == 0, h >= 0}, x]` | `scipy.optimize.minimize(f, x0, method="SLSQP", bounds=..., constraints=...)` |
+| Ordinary Least Squares (OLS) | `LinearModelFit[data, x, x]` | `statsmodels.api.OLS(y, sm.add_constant(x)).fit()` |
+| Influence / Cook's distance | `lmf["CookDistances"]`, `lmf["HatDiagonal"]` | `res.get_influence().cooks_distance[0]`, `.hat_matrix_diag` |
+| Weighted NLLS (known $\sigma_i$) | `NonlinearModelFit[d, m, p, v, Weights -> 1/err^2, VarianceEstimatorFunction -> (1&)]` | `scipy.optimize.curve_fit(m, x, y, sigma=err, absolute_sigma=True)` |
+| $\chi^2$ distribution | `ChiSquareDistribution[dof]` | `scipy.stats.chi2(df=dof)` |
+| Pearson GoF test | `PearsonChiSquareTest[obs, dist]` | `scipy.stats.chisquare(f_obs, f_exp, ddof=p)` |
+| Contingency independence | `PearsonChiSquareTest[...]` / manual $\sum (O-E)^2/E$ | `scipy.stats.chi2_contingency(table)` |
+
+---
+
+## 4. Classical ML & Deep Learning (`NB05`–`NB09`, `OMRGroup`)
+
+| Task | Mathematica / WolfBook (`OMRGroup`) | Python (`Scikit-learn` / `PyTorch`) |
+|---|---|---|
+| Logistic regression (unreg. MLE) | `LogitModelFit[data, x, x]` | `LogisticRegression(C=1e9, max_iter=5000)` |
+| Quick classifier zoo | `Classify[train, Method -> "RandomForest"]` | `RandomForestClassifier()`, `SVC()`, `HistGradientBoostingClassifier()`, etc. |
+| Confusion matrix & ROC-AUC | `ClassifierMeasurements[c, test, "ConfusionMatrix"]` | `confusion_matrix(y, pred)`, `roc_auc_score(y, prob)` |
+| Sequential layers | `NetChain[{...}]` | `nn.Sequential(...)` |
+| General DAG / skip / attention | `NetGraph[{...}, {...}]` | Custom `class Model(nn.Module)` |
+| Dense layer | `LinearLayer[n]` | `nn.Linear(in_features, n)` |
+| Activations | `ElementwiseLayer["ReLU"]`, `LogisticSigmoid` | `nn.ReLU()`, `nn.Sigmoid()`, `nn.Tanh()` |
+| 2D convolution & pooling | `ConvolutionLayer[c, {k, k}]`, `PoolingLayer[2]` | `nn.Conv2d(in_c, c, k)`, `nn.MaxPool2d(2)` |
+| Recurrent layers | `BasicRecurrentLayer[h]`, `LongShortTermMemoryLayer[h]` | `nn.RNN(in_d, h, batch_first=True)`, `nn.LSTM(...)` |
+| Dot-product attention | `AttentionLayer["Dot"]` | `F.softmax((Q @ K.T) / sqrt(d_k), dim=-1) @ V` |
+| Training loop | `NetTrain[net, data, ...]` | Explicit `zero_grad() -> forward -> loss -> backward() -> step()` |
+| Inspect feature maps | `NetExtract[net, layerName]` | Run sub-layers or attach a PyTorch forward hook |
+
+---
+
+## 5. Top 8 Subtle Translation Pitfalls (Read Before Viva!)
+
+1. **1-Based vs 0-Based Indexing:** Mathematica's `list[[1]]` is Python's `arr[0]`. Always double-check matrix slices when porting correlation tables (`statCorr[[i, j]]`).
+2. **Bessel's Correction Default:** Mathematica's `Variance[x]` and `StandardDeviation[x]` divide by **`N - 1`**, whereas `np.var(x)` and `np.std(x)` default to **`N`** (`ddof=0`)! Always pass `ddof=1` for sample estimates.
+3. **Weighted Least Squares Errors (`sigma` vs `weights` & `absolute_sigma`):**
+   - Mathematica takes **`Weights -> 1 / err^2`**. SciPy's `curve_fit` takes **`sigma = err`** (not squared, not inverted!).
+   - Without **`absolute_sigma=True`**, `curve_fit` silently rescales your parameter errors by $\sqrt{\chi^2/\nu}$—losing exact equivalence with `VarianceEstimatorFunction -> (1&)`.
+4. **Logistic Regression Regularization:** Mathematica's `LogitModelFit` computes **unregularized MLE**. `sklearn.linear_model.LogisticRegression()` applies **L2 penalty (`C = 1.0`) by default**, gently shrinking slopes. Pass `C=1e9` when you want pure MLE parity.
+5. **Image / Tensor Channel Order:** Mathematica, NumPy, and Matplotlib store RGB images as **`(Height, Width, Channels)`**. PyTorch `nn.Conv2d` expects **`(Batch, Channels, Height, Width)`** (`NCHW`).
+6. **Convolution vs Cross-Correlation:** `ImageConvolve[..., Padding -> None]` flips the kernel $180^\circ$ (mathematical convolution). CNN layers and `scipy.signal.correlate2d(..., mode="valid")` skip the flip (cross-correlation)—identical for symmetric kernels like Box/Gaussian blur, opposite sign for asymmetric edge kernels like Sobel!
+7. **Upper-Tail $p$-Values:** Always use **`scipy.stats.chi2.sf(chi2_obs, df=dof)`** (mirroring `1 - CDF[...]`). Accidentally calling `chi2.cdf(...)` gives the *lower* tail and flips your hypothesis conclusion—exactly like Bug #3 in [Module 08](../Reading/08_Attention_Generative_AI_and_Responsible_Research.md)!
+8. **Banker's Rounding:** Both Mathematica's `Round` and Python's `round()` round `.5` to the *nearest even* integer (`round(2.35, 1) -> 2.4`, `round(2.65, 1) -> 2.6`). That's why [NB00](../Notebooks/NB00_Python_and_Colab_Crash_Course.ipynb) writes an explicit `round_half_up` helper using `Decimal`.
+
+---
+
+## 6. Verified Anchor Parity Benchmarks
+
+Every numerical anchor below was checked directly across both languages during course construction:
+
+| Benchmark | Module | Verified Result | Parity Check |
+|---|---:|---|---|
+| `NoncentralFRatio[6, 10, 5]` | [NB02](../Notebooks/NB02_Distributions_Descriptive_Stats_and_TimeSeries.ipynb) | Mean `2.2917`, Median `1.7979`, Mode `1.1324`, Var `3.6024` | Exact match to 4+ decimals |
+| Weighted NLLS `a ln(bx + cy)` | [NB03](../Notebooks/NB03_Parameter_Estimation_MLE_LeastSquares_Constraints.ipynb) | $a = 2.688072$, $s^2 = 3.785282$, `SE(a) = 0.0975` (`abs`) vs `0.1896` (`rel`) | Exact match to `.wb` |
+| HFLAV 2D $R(D)$–$R(D^*)$ (col-4 `syst`) | [NB04](../Notebooks/NB04_ChiSquare_Tests_and_Physics_Combination.ipynb) | $R(D) = 0.3387 \pm 0.0298$, $R(D^*) = 0.2971 \pm 0.0133$, $\rho = -0.3865$, $\chi^2/\nu = 8.766/7$ | Legacy col-3 `.wb` value also footnoted |
+| `examDataLogReg` MLE | [NB05](../Notebooks/NB05_AI_ML_in_Science_and_Classical_ML.ipynb) | $\beta_0 = -4.0777$, $\beta_1 = 1.5047$, $P(2.95) = 0.5893$, AUC `0.895` | Matches `sklearn(C=1e9)` & textbook |
+| `mario8Bit` $3\times 3$ Box filter | [NB07](../Notebooks/NB07_Image_Processing_and_CNNs.ipynb) | Output `(14, 10)` from `(16, 12)` input | Max diff vs `correlate2d` = **`0.0`** |
+| Manual `rnn_step` vs `nn.RNN` | [NB09](../Notebooks/NB09_Bonus_Sequence_Learning_RNN_LSTM_Attention.ipynb) | 5-step sequence hidden states | Max abs diff = **`1.22 × 10⁻⁷`** |

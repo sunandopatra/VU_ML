@@ -1,0 +1,16 @@
+# Keep instructor solution keys and build scripts private / out of student repo
+Course/Instructor/
+
+# Python / Jupyter temporary files
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+
+# WolfBook internal scratch/log files
+ai_deleted_cells.md
+*.log
