@@ -18,7 +18,7 @@ colab_url: "https://colab.research.google.com/github/sunandopatra/VU_ML/blob/mai
 Welcome aboard! Think of **Google Colab** as your zero-setup physics-and-ML laboratory in the browser—no wrestling with broken package managers at midnight, just open a notebook and run:
 - **Pre-installed scientific stack**: `numpy`, `scipy`, `pandas`, `statsmodels`, `matplotlib`, `scikit-learn`, `torch`, `torchvision`, and `ipywidgets`.
 - **Save a personal copy**: Click **File → Save a copy in Drive** before editing exercises so your work persists.
-- **CPU vs GPU**: Modules 00–05 run instantaneously on the default CPU runtime. For Modules 06–09 (PyTorch Deep Learning), you can optionally enable **Runtime → Change runtime type → T4 GPU**.
+- **CPU vs GPU**: Modules 00–05 run instantaneously on the default CPU runtime. For Modules 06–10 (PyTorch Deep Learning), you can optionally enable **Runtime → Change runtime type → T4 GPU**.
 - **Essential shortcuts**: `Shift + Enter` executes a cell and advances; `Ctrl/Cmd + Enter` runs in place; `b` inserts a cell below (in command mode); `m` turns a cell into Markdown/LaTeX.
 
 ---
@@ -100,4 +100,4 @@ In Python (and IEEE 754 standard arithmetic), built-in `round(x, n)` performs **
 - **Exercise 0.3**: Simulated radioactive decay $N(t) = 200 e^{-0.25 t}$ with Poisson noise and $\pm\sqrt{N}$ error bars.
 - **Exercise 0.4**: Two-wave interference beats $\cos(20t) + \cos(22t)$ with analytic envelope.
 
-> **Next Module:** [Module 01 — Probability, Randomness to Regularity & Sampling Methods](01_Probability_Regularity_and_Sampling.md)
+> **Next Module:** [Module 01 — Chance, Regularity & Updating Belief](01_Chance_Regularity_and_Updating_Belief.md)

@@ -16,15 +16,15 @@ This guide maps straight onto the **1-Credit Practical (30 hrs — Viva with han
 
 ### Lab 1 — Estimates for Mean, Variance & Median (Sampling, Skew & Bootstrap)
 
-- **Companion Notebooks:** [NB01](../Notebooks/NB01_Probability_Regularity_and_Sampling.ipynb) & [NB02](../Notebooks/NB02_Distributions_Descriptive_Stats_and_TimeSeries.ipynb)
+- **Companion Notebooks:** [NB01](../Notebooks/NB01_Chance_Regularity_and_Updating_Belief.ipynb) & [NB02](../Notebooks/NB02_Samples_Shapes_and_Honest_Summaries.ipynb)
 - **Learning Goal:** Measure unbiasedness, Bessel's $(N-1)$ correction, outlier robustness of the median vs the mean, and sampling-strategy variance reduction.
 - **Procedure:**
-  1. Generate a skewed right-tailed sample of $N = 10{,}000$ from `scipy.stats.ncf(6, 10, 5)` (seeded with `default_rng(1234)`).
-  2. Compare theoretical vs sample **mean**, **median**, **mode** (via peak of PDF), and **variance** using *both* `ddof=0` and `ddof=1`.
-  3. Inject 5% extreme outliers (`+20`) into a subset of size $N = 50$ and compare how far the **sample mean** shifts vs the **sample median**.
-  4. Draw 500 Monte Carlo samples comparing **Simple Random**, **Stratified**, and **Convenience** sampling and print the bias and standard error of each.
-  5. Compute a 1,000-resample **bootstrap 68% CI** for both the sample mean and the sample median.
-  6. *(From `NB01` Section 2 & Exercise 1.5)* Using the embedded Hammurabi or Declaration bigram matrix, demonstrate numerically why **Disjoint ($A \cap B = \varnothing$)** events are *not* independent, and measure the conditional probability $P(x_2=\text{'h'} \mid x_1=\text{'t'})$ vs unconditional $P(\text{'h'})$.
+  1. Plot the **Maxwell–Boltzmann molecular speed PDF** for $\mathrm{N}_2$ at $T = 300\text{ K}$ (`scipy.stats.maxwell`) alongside a seeded sample of $N = 10{,}000$ draws (`default_rng(1234)`).
+  2. Compare theoretical vs sample **mode**, **median**, **mean**, and **variance** using *both* `ddof=0` and `ddof=1`.
+  3. Inject 2 cosmic-ray glitch outliers into a 40-point laboratory sample and compare how far the **sample mean** shifts vs the **sample median**.
+  4. Verify the Fano factor ($\mathrm{Var}/\mathrm{Mean}$) of **Rutherford & Geiger (1910)** alpha counts (`2,608` windows) and compare **Simple Random**, **Stratified**, and **Convenience** sampling on a 5-layer detector.
+  5. Compute a 2,000-resample **bootstrap 68% CI** for both the sample mean and the sample median.
+  6. *(From `NB01` Parts 2–3)* Using the embedded Hammurabi or Declaration bigram matrix, demonstrate numerically why **Disjoint ($A \cap B = \varnothing$)** events are *not* independent, and measure $P(x_2=\text{'h'} \mid x_1=\text{'t'})$ vs unconditional $P(\text{'h'})$.
 - **Required Outputs:** (a) Histogram with PDF overlay marking mean, median, and mode; (b) Sampling-distribution comparison plot; (c) Printed summary lines with units/errors.
 - **Grading Rubric (20 Marks):** Clean reproducible Colab run (`4`) · Correct `ddof=1` & analytical comparison (`5`) · Outlier & sampling-bias demonstration (`5`) · Bootstrap uncertainty + plots (`4`) · Interpretation & Viva clarity (`2`).
 
@@ -32,27 +32,27 @@ This guide maps straight onto the **1-Credit Practical (30 hrs — Viva with han
 
 ### Lab 2 — Method of Least Squares, Weighted Fits & $\chi^2$ Goodness-of-Fit
 
-- **Companion Notebooks:** [NB03](../Notebooks/NB03_Parameter_Estimation_MLE_LeastSquares_Constraints.ipynb) & [NB04](../Notebooks/NB04_ChiSquare_Tests_and_Physics_Combination.ipynb)
-- **Learning Goal:** Perform weighted nonlinear least squares correctly, diagnose residuals, and run both a model-comparison $\chi^2$ test and a Pearson goodness-of-fit test.
+- **Companion Notebooks:** [NB04](../Notebooks/NB04_Playing_Detective_Parameter_Estimation.ipynb) & [NB05](../Notebooks/NB05_Putting_Nature_on_Trial_ChiSquare_and_Discovery.ipynb)
+- **Learning Goal:** Perform OLS diagnostics and weighted nonlinear least squares correctly, run Pearson goodness-of-fit tests, and evaluate discovery significance with $\Delta\chi^2$.
 - **Procedure:**
-  1. Load `dataLinear` from `NB03` and plot the OLS best-fit line alongside residuals; verify the slope and intercept against the closed-form normal equations.
-  2. Fit the 10-point 2D dataset `(x, y, z, err)` from `NB03` to $a \ln(bx + cy)$ using `scipy.optimize.curve_fit`, **once with `absolute_sigma=False` and once with `absolute_sigma=True`**. Explain the ratio between the two sets of parameter standard errors!
-  3. On `data1` and `data2` from `NB04`, compare **H1 ($y = c$)** vs **H2 ($y = mx + c$)** by reporting $\chi^2_{\min}$, $\nu$, $\chi^2_{\min}/\nu$, and the upper-tail $p$-value using `scipy.stats.chi2.sf`.
-  4. Perform a Pearson $\chi^2$ goodness-of-fit test on the 120 die rolls `[12, 18, 22, 16, 19, 33]` (`chi2 = 12.900`, `p = 0.0243`) and clearly state the conclusion at $\alpha = 0.05$.
-- **Required Outputs:** (a) Fit plot with error bars + standardized residual panel; (b) Shaded $\chi^2$ tail $p$-value plot for `data2`; (c) One-paragraph conclusion comparing `absolute_sigma=True` vs `False`.
+  1. Load **Edwin Hubble's (1929) 24 galaxies** from `NB04`, plot the OLS fit ($v = H_0 r + c$) alongside residuals and Cook's distance, and compare with the constrained Big-Bang fit $v(0) = 0$.
+  2. Fit the 30-bin **CERN 2012-calibrated diphoton spectrum** (`100–160 GeV`) with (a) background-only exponential and (b) background + Gaussian peak using `scipy.optimize.curve_fit`, **once with `absolute_sigma=False` and once with `absolute_sigma=True`**. Explain the ratio $\sqrt{\chi^2/\nu}$ between the two sets of parameter errors!
+  3. On `data2` from `NB05`, compare **H1 ($y = c$)** vs **H2 ($y = mx + c$)** using upper-tail `scipy.stats.chi2.sf`.
+  4. Perform Pearson $\chi^2$ goodness-of-fit tests on both the 120 die rolls (`chi2 = 12.900`, `p = 0.0243`) and **Rutherford & Geiger (1910)** (pooled $k \ge 10$, `ddof=1`, $\chi^2 = 12.873$, $\nu = 9$, $p = 0.1685$).
+- **Required Outputs:** (a) Hubble OLS + residuals/Cook's distance plot; (b) Two-panel Higgs fit + excess plot; (c) Rutherford GoF plot with standardized residuals; (d) Short paragraph comparing `absolute_sigma=True` vs `False` and explaining one-sided $p_{\text{local}}/2$.
 - **Grading Rubric (20 Marks):** Clean OLS + residuals (`4`) · Weighted NLLS & `absolute_sigma` check (`6`) · Correct `chi2.sf` $p$-values (`5`) · Clear plots & physical interpretation (`3`) · Viva clarity (`2`).
 
 ---
 
 ### Lab 3 — Classical ML, Neural Networks & Responsible Generative AI Audit
 
-- **Companion Notebooks:** [NB05](../Notebooks/NB05_AI_ML_in_Science_and_Classical_ML.ipynb), [NB06](../Notebooks/NB06_Neural_Networks_Backprop_and_MLPs.ipynb) / [NB07](../Notebooks/NB07_Image_Processing_and_CNNs.ipynb), and [NB08](../Notebooks/NB08_Attention_Generative_AI_and_Responsible_Research.ipynb)
+- **Companion Notebooks:** [NB06](../Notebooks/NB06_AI_ML_in_Science_and_Classical_ML.ipynb), [NB07](../Notebooks/NB07_Neural_Networks_Backprop_and_MLPs.ipynb) / [NB08](../Notebooks/NB08_Image_Processing_and_CNNs.ipynb), and [NB09](../Notebooks/NB09_Attention_Generative_AI_and_Responsible_Research.ipynb)
 - **Learning Goal:** Train and evaluate a classifier beyond raw accuracy, compare MLP vs CNN parameter efficiency, and demonstrate disciplined verification of AI-generated code/citations.
 - **Procedure:**
   1. Fit Logistic Regression on `examDataLogReg` (both unregularized `C=1e9` and default `C=1.0`), plot the ROC curve, report AUC, and justify a threshold $t \neq 0.5$ for a hypothetical high-recall physics trigger.
   2. Pick one binary MNIST pair (e.g., `3 vs 8` or `4 vs 9`), train two classical classifiers, print their confusion matrices, and display 4 misclassified digits.
-  3. Run either `NB06`'s ReLU MLP or `NB07`'s LeNet-5 on MNIST and report parameter count + test accuracy. **Bonus check:** verify the **Cartesian → Polar** feature transform (`NB05` Exercise 5) or break the **XOR wall** with a tiny `2 → 4 → 1` MLP (`NB06` Exercise 5), and test `NB06`'s `4 → 10 → 3` Fisher's Iris Softmax network.
-  4. **Responsible AI Audit Log (Mandatory!):** Paste one short AI-assisted calculation or literature query you ran (or use `NB08`'s buggy helper), document **every bug/hallucination you caught**, attach your automated verification `assert` test, and write a 2-sentence **AI Disclosure Statement** suitable for a Methods/Acknowledgments section.
+  3. Run either `NB07`'s ReLU MLP or `NB08`'s LeNet-5 on MNIST and report parameter count + test accuracy. **Bonus check:** verify the **Cartesian → Polar** feature transform (`NB06` Exercise 5) or break the **XOR wall** with a tiny `2 → 4 → 1` MLP (`NB07` Exercise 5), and test `NB07`'s `4 → 10 → 3` Fisher's Iris Softmax network.
+  4. **Responsible AI Audit Log (Mandatory!):** Paste one short AI-assisted calculation or literature query you ran (or use `NB09`'s buggy helper), document **every bug/hallucination you caught**, attach your automated verification `assert` test, and write a 2-sentence **AI Disclosure Statement** suitable for a Methods/Acknowledgments section.
 - **Required Outputs:** (a) ROC & Confusion Matrix figure; (b) Misclassified digits gallery; (c) Completed Verification & Disclosure Log.
 - **Grading Rubric (20 Marks):** Logistic/ROC-AUC rigor (`5`) · MNIST benchmark + error inspection (`5`) · Neural net / CNN run (`4`) · AI Audit, `assert` test & Disclosure Statement (`6`).
 
@@ -60,7 +60,7 @@ This guide maps straight onto the **1-Credit Practical (30 hrs — Viva with han
 
 ## Part 2: 51-Question Viva-Voce Bank (With Concise Model Answers)
 
-### Group A — Probability, Sampling & CLT (Module 01)
+### Group A — Chance, Regularity, Bayes & Sampling (Modules 01–02)
 
 1. **What is the difference between a population and a sample?**  
    A *population* is the complete set of interest (e.g., all possible $pp$ collisions); a *sample* is the finite subset we actually measure.
@@ -69,7 +69,7 @@ This guide maps straight onto the **1-Credit Practical (30 hrs — Viva with han
 3. **Explain Bayes' theorem in plain words for a physics detector.**  
    Posterior $\propto$ Likelihood $\times$ Prior: $P(\text{signal} \mid \text{trigger}) = P(\text{trigger} \mid \text{signal})P(\text{signal}) / P(\text{trigger})$. *Trap:* ignoring a tiny prior produces the **base-rate fallacy** (false positives swamp rare signals!).
 4. **How does stratified sampling beat simple random sampling?**  
-   By dividing the population into homogeneous strata and sampling within each, it eliminates cross-stratum variation—reducing estimator variance (by $3.5\times$ in `NB01`!).
+   By dividing the population into homogeneous strata and sampling within each, it eliminates cross-stratum variation—reducing estimator variance (by $3.45\times$ in `NB02`!).
 5. **What causes selection/convenience bias, and does increasing sample size $N$ fix it?**  
    Non-representative sampling (e.g., measuring only the front rows of a queue). Increasing $N$ only shrinks the *error bar* around the **wrong** number—it never removes bias!
 6. **State the Central Limit Theorem (CLT) and its main caveat.**  
@@ -77,10 +77,10 @@ This guide maps straight onto the **1-Credit Practical (30 hrs — Viva with han
 7. **Compare the standard error of the sample mean vs the sample median for a Gaussian.**  
    $\mathrm{SE}(\bar{x}) = \sigma/\sqrt{N}$, while $\mathrm{SE}(\text{median}) \approx 1.253\,\sigma/\sqrt{N}$—the median is slightly noisier on pure Gaussians, but far safer when outliers appear.
 
-### Group B — Distributions, Descriptive Stats, Covariance & Time Series (Module 02)
+### Group B — Shapes, Honest Summaries, Time Series & Correlation (Modules 02–03)
 
 8. **When do mean, median, and mode disagree sharply?**  
-   In skewed distributions such as `NoncentralFRatio[6, 10, 5]`, where the long right tail pulls the mean (`2.29`) above the median (`1.80`) and mode (`1.13`).
+   In skewed distributions such as **Maxwell–Boltzmann molecular speeds** ($\mathrm{N}_2$ at $300\text{ K}$), where the fast right tail pulls the mean (`476.2 m/s`) above the median (`459.0 m/s`) and mode (`422.0 m/s`).
 9. **Why do we divide sample variance by $N - 1$ instead of $N$ (Bessel's correction)?**  
    Because deviations $(x_i - \bar{x})$ are measured from the *sample* mean rather than the true $\mu$, losing 1 degree of freedom; dividing by $N$ systematically underestimates $\sigma^2$ by $(N-1)/N$.
 10. **What is the 68.27% confidence region in 1D vs 2D Gaussian contours?**  
@@ -92,7 +92,7 @@ This guide maps straight onto the **1-Credit Practical (30 hrs — Viva with han
 13. **Why does stationarity matter in time-series analysis, and what does the ACF tell you?**  
     Stationary series have constant mean, variance, and lag-dependent covariance, making forecasts/correlations meaningful. The **ACF** measures self-similarity at lag $k$; slow decay signals a trend, while periodic spikes reveal seasonality.
 
-### Group C — MLE, Least Squares & Constrained Estimation (Module 03)
+### Group C — MLE, Least Squares & Constrained Estimation (Module 04)
 
 14. **Why do we minimize $-2\ln\mathcal{L}$ instead of maximizing $\mathcal{L}$ directly?**  
     Products of many small probabilities underflow to `0.0` in floating point; taking logs turns products into sums, and the factor of $-2$ puts Gaussian likelihoods straight onto the $\chi^2$ scale!
@@ -109,7 +109,7 @@ This guide maps straight onto the **1-Credit Practical (30 hrs — Viva with han
 20. **Geometrically, what does the Lagrange multiplier condition $\nabla f = \lambda \nabla g$ mean?**  
     At the constrained optimum, the level curves of the objective $f$ are tangent to the constraint surface $g = 0$—moving along the allowed surface cannot improve $f$ to first order.
 
-### Group D — $\chi^2$ Tests, $p$-Values & Correlated Combination (Module 04)
+### Group D — $\chi^2$ Tests, $p$-Values & Discovery Significance (Module 05)
 
 21. **Define the $\chi^2_\nu$ distribution and state its mean and variance.**  
     Sum of $\nu$ squared independent standard normals: $\mathbb{E}[\chi^2_\nu] = \nu$, $\mathrm{Var}(\chi^2_\nu) = 2\nu$. Reduced $\chi^2_\nu/\nu$ centers at $1$.
@@ -121,10 +121,10 @@ This guide maps straight onto the **1-Credit Practical (30 hrs — Viva with han
     When expected bin counts fall below roughly $E_i \lesssim 5$; merge neighboring bins or use an exact test.
 25. **How many degrees of freedom does an $r \times c$ contingency table test have, and what does Cramér's $V$ measure?**  
     $\nu = (r - 1)(c - 1)$. Cramér's $V \in [0, 1]$ measures the *strength* of association independent of sample size $N$.
-26. **Why did combining $R(D)$ and $R(D^*)$ in 2D require off-diagonal entries in $V_{\text{stat}}$ and $V_{\text{syst}}$?**  
-    Because BaBar, Belle, and LHCb measured *both* ratios simultaneously on overlapping samples, inducing negative correlations ($\rho \approx -0.45$ to $-0.56$ stat). Ignoring them biases the combined central value and uncertainty!
+26. **In the Higgs diphoton discovery, why do we divide `chi2.sf(Δχ², 1)` by 2 for $p_{\text{local}}$, and what is the Look-Elsewhere Effect?**  
+    A standard $\chi^2_1$ tail is two-sided (counting both upward excesses $S>0$ and unphysical downward dips $S<0$); a resonance discovery only counts excesses, halving the local $p$-value ($p_{\text{local}} = \frac{1}{2}\,\text{chi2.sf}(\Delta\chi^2, 1)$). Scanning many independent mass windows inflates the chance of a random fluke somewhere (*Look-Elsewhere Effect* — `4.06%` for $3\sigma$ across 30 windows!), which is why HEP requires **$5\sigma$**!
 
-### Group E — Classical ML, Logistic Regression & ROC-AUC (Module 05)
+### Group E — Classical ML, Logistic Regression & ROC-AUC (Module 06)
 
 27. **Contrast classical programming, machine learning, and deep learning.**  
     Classical: Data + hand-written Rules → Answer. ML: Data + Answer → Rules (using hand-crafted features). Deep learning: Raw Data + Answer → learned features *and* Rules.
@@ -141,14 +141,14 @@ This guide maps straight onto the **1-Credit Practical (30 hrs — Viva with han
 33. **Why did Gaussian Naive Bayes underperform on MNIST `4 vs 9` (`75.3%`)?**  
     Its "naive" conditional-independence assumption breaks down completely when neighboring pixels belong to correlated strokes.
 
-### Group F — Neural Networks, Backpropagation & CNNs (Modules 06–07)
+### Group F — Neural Networks, Backpropagation & CNNs (Modules 07–08)
 
 34. **What happens if you remove all activation functions from a 10-layer MLP?**  
     The product of linear matrices collapses into a *single* linear transformation—zero extra expressive power!
 35. **Why does ReLU usually train faster than Sigmoid in deep networks?**  
     Sigmoid's derivative peaks at `0.25` and shrinks exponentially for large $|z|$ (*vanishing gradient*), whereas ReLU's slope is exactly `1` for all $z > 0$.
 36. **How do you verify a hand-coded backpropagation formula?**  
-    Compare the analytical gradient against a central finite difference $(\mathcal{L}(w+\epsilon) - \mathcal{L}(w-\epsilon))/(2\epsilon)$; relative error should be $\lesssim 10^{-7}$ (`4.2e-9` in `NB06`!).
+    Compare the analytical gradient against a central finite difference $(\mathcal{L}(w+\epsilon) - \mathcal{L}(w-\epsilon))/(2\epsilon)$; relative error should be $\lesssim 10^{-7}$ (`4.2e-9` in `NB07`!).
 37. **How does a CNN shrink parameters so drastically compared to a dense MLP?**  
     Through *local receptive fields* and *weight sharing*—one tiny $5\times 5$ filter slides across the entire image instead of wiring a separate weight to every pixel (LeNet-5: `61,706` params vs MLP: `235,146`, yet `96.75%` vs `93.05%`!).
 38. **What is the difference between `MaxPool2d` and `AvgPool2d`, and what shape does a `Conv2d` output have?**  
@@ -156,7 +156,7 @@ This guide maps straight onto the **1-Credit Practical (30 hrs — Viva with han
 39. **Why do PyTorch CNN tensors fail if you pass a Matplotlib RGB image directly?**  
     Matplotlib/NumPy use `(H, W, C)`, while PyTorch `Conv2d` requires **`(N, C, H, W)`**.
 
-### Group G — Attention, Generative AI, Workflows & Ethics (Modules 08–09)
+### Group G — Attention, Generative AI, Workflows & Ethics (Modules 09–10)
 
 40. **Why are word embeddings superior to one-hot vectors?**  
     One-hot vectors are mutually orthogonal (zero similarity between `"proton"` and `"neutron"`), while dense embeddings encode semantic relationships as geometric directions.
@@ -178,7 +178,7 @@ This guide maps straight onto the **1-Credit Practical (30 hrs — Viva with han
 47. **What did Ronald Fisher's "Lady Tasting Tea" blind 8-cup experiment teach us about $p$-values?**  
     Even a single lucky guess is easy, so Fisher designed a randomized test with 4 milk-first and 4 tea-first cups: guessing all 8 right by pure chance happens only $1/\binom{8}{4} = 1/70 \approx 1.4\%$ of the time!
 48. **Why does switching from Cartesian $(x, y)$ to Polar $(r, \theta)$ turn an impossible linear classification into 100% accuracy?**  
-    Because concentric rings are separated purely by radius $r$. Changing *representation* lets a simple straight cut solve a curved problem (`35.0%` → `100.0%` in `NB05`!).
+    Because concentric rings are separated purely by radius $r$. Changing *representation* lets a simple straight cut solve a curved problem (`35.0%` → `100.0%` in `NB06`!).
 49. **Why did a single-layer Perceptron hit two walls (Minsky–Papert XOR & step discontinuity)?**  
     One line cannot separate diagonal XOR corners (`50%` accuracy), and a Heaviside step has zero derivative almost everywhere with a violent jump at $0$. Adding hidden layers + smooth activations (Sigmoid/ReLU) solves both!
 50. **What does permuting `[R, G, B]` channels into all `3! = 6` orders demonstrate about image tensors?**  

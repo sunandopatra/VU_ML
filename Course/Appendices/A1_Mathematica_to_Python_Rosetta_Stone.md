@@ -8,7 +8,7 @@ audience: "Students & Instructors transitioning from Wolfram Language to Python"
 
 **Back to:** [Course Portal](../README.md) · **WolfBook Supplement:** [Unit3_Statistics_Supplement_PKC_2026.wb](../Mathematica_Supplement/Unit3_Statistics_Supplement_PKC_2026.wb)
 
-Every Python notebook in this course (`NB00`–`NB09`) faithfully mirrors Dr. Sunando K. Patra's Mathematica/WolfBook classroom notebooks (`HandsOn_SunandoPatra_PKC_2026.wb`, `Unit3_Statistics_Supplement_PKC_2026.wb`, and the `OMRGroup/*.nb` series). Whether you are checking an equation in Mathematica or porting your own research code to Google Colab, use this side-by-side guide as your quick translation sheet.
+Every Python notebook in this course (`NB00`–`NB10`) faithfully mirrors Dr. Sunando K. Patra's Mathematica/WolfBook classroom notebooks (`HandsOn_SunandoPatra_PKC_2026.wb`, `Unit3_Statistics_Supplement_PKC_2026.wb`, and the `OMRGroup/*.nb` series). Whether you are checking an equation in Mathematica or porting your own research code to Google Colab, use this side-by-side guide as your quick translation sheet.
 
 ---
 
@@ -33,7 +33,7 @@ Every Python notebook in this course (`NB00`–`NB09`) faithfully mirrors Dr. Su
 | Task | Mathematica / WolfBook | Python (`NumPy` / `SciPy`) |
 |---|---|---|
 | Normal distribution | `NormalDistribution[mu, sigma]` | `scipy.stats.norm(loc=mu, scale=sigma)` |
-| Noncentral $F$ | `NoncentralFRatioDistribution[d1, d2, nc]` | `scipy.stats.ncf(dfn=d1, dfd=d2, nc=nc)` |
+| Poisson & Maxwell–Boltzmann | `PoissonDistribution[lam]`, `MaxwellDistribution[a]` | `scipy.stats.poisson(mu=lam)`, `scipy.stats.maxwell(scale=a)` |
 | PDF, CDF, Quantile | `PDF[d, x]`, `CDF[d, x]`, `InverseCDF[d, q]` | `d.pdf(x)`, `d.cdf(x)`, `d.ppf(q)` |
 | Upper-tail survival ($p$-value) | `1 - CDF[d, x]` or `SurvivalFunction[d, x]` | `d.sf(x)` *(preferred — avoids cancellation!)* |
 | Sample mean & median | `Mean[x]`, `Median[x]` | `np.mean(x)`, `np.median(x)` |
@@ -44,7 +44,7 @@ Every Python notebook in this course (`NB00`–`NB09`) faithfully mirrors Dr. Su
 
 ---
 
-## 3. Time Series, Parameter Estimation & $\chi^2$ Tests (`NB02`–`NB04`)
+## 3. Time Series, Parameter Estimation & $\chi^2$ Tests (`NB03`–`NB05`)
 
 | Task | Mathematica / WolfBook | Python (`SciPy` / `Statsmodels`) |
 |---|---|---|
@@ -62,7 +62,7 @@ Every Python notebook in this course (`NB00`–`NB09`) faithfully mirrors Dr. Su
 
 ---
 
-## 4. Classical ML & Deep Learning (`NB05`–`NB09`, `OMRGroup`)
+## 4. Classical ML & Deep Learning (`NB06`–`NB10`, `OMRGroup`)
 
 | Task | Mathematica / WolfBook (`OMRGroup`) | Python (`Scikit-learn` / `PyTorch`) |
 |---|---|---|
@@ -97,7 +97,7 @@ Every Python notebook in this course (`NB00`–`NB09`) faithfully mirrors Dr. Su
 4. **Logistic Regression Regularization:** Mathematica's `LogitModelFit` computes **unregularized MLE**. `sklearn.linear_model.LogisticRegression()` applies **L2 penalty (`C = 1.0`) by default**, gently shrinking slopes. Pass `C=1e9` when you want pure MLE parity.
 5. **Image / Tensor Channel Order:** Mathematica, NumPy, and Matplotlib store RGB images as **`(Height, Width, Channels)`**. PyTorch `nn.Conv2d` expects **`(Batch, Channels, Height, Width)`** (`NCHW`).
 6. **Convolution vs Cross-Correlation:** `ImageConvolve[..., Padding -> None]` flips the kernel $180^\circ$ (mathematical convolution). CNN layers and `scipy.signal.correlate2d(..., mode="valid")` skip the flip (cross-correlation)—identical for symmetric kernels like Box/Gaussian blur, opposite sign for asymmetric edge kernels like Sobel!
-7. **Upper-Tail $p$-Values:** Always use **`scipy.stats.chi2.sf(chi2_obs, df=dof)`** (mirroring `1 - CDF[...]`). Accidentally calling `chi2.cdf(...)` gives the *lower* tail and flips your hypothesis conclusion—exactly like Bug #3 in [Module 08](../Reading/08_Attention_Generative_AI_and_Responsible_Research.md)!
+7. **Upper-Tail $p$-Values:** Always use **`scipy.stats.chi2.sf(chi2_obs, df=dof)`** (mirroring `1 - CDF[...]`). Accidentally calling `chi2.cdf(...)` gives the *lower* tail and flips your hypothesis conclusion—exactly like Bug #3 in [Module 09](../Reading/09_Attention_Generative_AI_and_Responsible_Research.md)!
 8. **Banker's Rounding:** Both Mathematica's `Round` and Python's `round()` round `.5` to the *nearest even* integer (`round(2.35, 1) -> 2.4`, `round(2.65, 1) -> 2.6`). That's why [NB00](../Notebooks/NB00_Python_and_Colab_Crash_Course.ipynb) writes an explicit `round_half_up` helper using `Decimal`.
 
 ---
@@ -108,12 +108,14 @@ Every numerical anchor below was checked directly across both languages during c
 
 | Benchmark | Module | Verified Result | Parity Check |
 |---|---:|---|---|
-| `NoncentralFRatio[6, 10, 5]` | [NB02](../Notebooks/NB02_Distributions_Descriptive_Stats_and_TimeSeries.ipynb) | Mean `2.2917`, Median `1.7979`, Mode `1.1324`, Var `3.6024` | Exact match to 4+ decimals |
-| Weighted NLLS `a ln(bx + cy)` | [NB03](../Notebooks/NB03_Parameter_Estimation_MLE_LeastSquares_Constraints.ipynb) | $a = 2.688072$, $s^2 = 3.785282$, `SE(a) = 0.0975` (`abs`) vs `0.1896` (`rel`) | Exact match to `.wb` |
-| HFLAV 2D $R(D)$–$R(D^*)$ (col-4 `syst`) | [NB04](../Notebooks/NB04_ChiSquare_Tests_and_Physics_Combination.ipynb) | $R(D) = 0.3387 \pm 0.0298$, $R(D^*) = 0.2971 \pm 0.0133$, $\rho = -0.3865$, $\chi^2/\nu = 8.766/7$ | Legacy col-3 `.wb` value also footnoted |
-| `examDataLogReg` MLE | [NB05](../Notebooks/NB05_AI_ML_in_Science_and_Classical_ML.ipynb) | $\beta_0 = -4.0777$, $\beta_1 = 1.5047$, $P(2.95) = 0.5893$, AUC `0.895` | Matches `sklearn(C=1e9)` & textbook |
-| `mario8Bit` $3\times 3$ Box filter | [NB07](../Notebooks/NB07_Image_Processing_and_CNNs.ipynb) | Output `(14, 10)` from `(16, 12)` input | Max diff vs `correlate2d` = **`0.0`** |
-| Manual `rnn_step` vs `nn.RNN` | [NB09](../Notebooks/NB09_Bonus_Sequence_Learning_RNN_LSTM_Attention.ipynb) | 5-step sequence hidden states | Max abs diff = **`1.22 × 10⁻⁷`** |
-| Hammurabi & Declaration Bigram Ensembles | [NB01](../Notebooks/NB01_Probability_Regularity_and_Sampling.ipynb) | `th` dependence: **`6.73×`** (Hammurabi), **`6.56×`** (Declaration) | Mirrors `StatPost1/2.nb` MacKay framework |
-| Cartesian → Polar Concentric Rings | [NB05](../Notebooks/NB05_AI_ML_in_Science_and_Classical_ML.ipynb) | Acc: **`35.0%`** → **`100.0%`**, AUC: `0.561` → **`1.000`** | Mirrors `golpo2.html` representation shift |
-| Affine Layer `W·x + b` & Iris `4→10→3` MLP | [NB06](../Notebooks/NB06_Neural_Networks_Backprop_and_MLPs.ipynb) | Affine diff = **`0.0`**; Iris `83` params, **`91.1%`** test | Mirrors `post5/6/7.nb` `net2` |
+| Hammurabi & Declaration Bigram Ensembles | [NB01](../Notebooks/NB01_Chance_Regularity_and_Updating_Belief.ipynb) | `th` jump: **`6.73×`** (Hammurabi), **`6.57×`** (Declaration); Hogwarts **`9.02%`**, Trigger **`8.94%`** | Mirrors `StatPost1/2.nb` MacKay framework |
+| Maxwell–Boltzmann ($\mathrm{N}_2, 300\text{ K}$) & Bessel | [NB02](../Notebooks/NB02_Samples_Shapes_and_Honest_Summaries.ipynb) | Mode **`422.0`**, Median **`459.0`**, Mean **`476.2 m/s`**; `ddof=1` **`3.996`** vs `ddof=0` **`3.330`** | Exact analytical + MC check |
+| Mauna Loa $\mathrm{CO}_2$ (`1990–2001`) | [NB03](../Notebooks/NB03_Signals_in_Time_and_Correlated_Worlds.ipynb) | Lag-1 **`+0.831`**, Lag-6 **`-0.847`**, Lag-12 **`+0.990`**; 2D $\Delta\chi^2 \le 2.30$: **`68.01%`** | Exact `statsmodels` offline slice |
+| Rutherford & Geiger (1910) MLE & GoF | [NB04](../Notebooks/NB04_Playing_Detective_Parameter_Estimation.ipynb) / [NB05](../Notebooks/NB05_Putting_Nature_on_Trial_ChiSquare_and_Discovery.ipynb) | $\hat{\lambda} = 3.87155 \pm 0.03853$; pooled GoF $\chi^2 = 12.873$, $\nu = 9$, $p = 0.1685$ | Exact *Phil. Mag.* 1910 table |
+| Hubble (1929) 24 Galaxies | [NB03](../Notebooks/NB03_Signals_in_Time_and_Correlated_Worlds.ipynb) / [NB04](../Notebooks/NB04_Playing_Detective_Parameter_Estimation.ipynb) | $r = 0.7896$; OLS $H_0 = 454.16 \pm 75.24$; $v(0)=0$: **$423.94\text{ km/s/Mpc}$** | Exact *PNAS* 1929 Table 1 |
+| CERN 2012-Calibrated Diphoton Fit & Discovery | [NB04](../Notebooks/NB04_Playing_Detective_Parameter_Estimation.ipynb) / [NB05](../Notebooks/NB05_Putting_Nature_on_Trial_ChiSquare_and_Discovery.ipynb) | $\hat{m}_H = 125.10 \pm 0.40\text{ GeV}$; $\chi^2: 57.19 \to 25.88$, $\Delta\chi^2 = 31.31$, $Z_{\text{local}} = 5.60\sigma$ | `p_local = 1.10e-08` (one-sided) |
+| `examDataLogReg` MLE | [NB06](../Notebooks/NB06_AI_ML_in_Science_and_Classical_ML.ipynb) | $\beta_0 = -4.0777$, $\beta_1 = 1.5047$, $P(2.95) = 0.5893$, AUC `0.895` | Matches `sklearn(C=1e9)` & textbook |
+| Cartesian → Polar Concentric Rings | [NB06](../Notebooks/NB06_AI_ML_in_Science_and_Classical_ML.ipynb) | Acc: **`35.0%`** → **`100.0%`**, AUC: `0.561` → **`1.000`** | Mirrors `golpo2.html` representation shift |
+| Affine Layer `W·x + b` & Iris `4→10→3` MLP | [NB07](../Notebooks/NB07_Neural_Networks_Backprop_and_MLPs.ipynb) | Affine diff = **`0.0`**; Iris `83` params, **`91.1%`** test | Mirrors `post5/6/7.nb` `net2` |
+| `mario8Bit` $3\times 3$ Box filter | [NB08](../Notebooks/NB08_Image_Processing_and_CNNs.ipynb) | Output `(14, 10)` from `(16, 12)` input | Max diff vs `correlate2d` = **`0.0`** |
+| Manual `rnn_step` vs `nn.RNN` | [NB10](../Notebooks/NB10_Bonus_Sequence_Learning_RNN_LSTM_Attention.ipynb) | 5-step sequence hidden states | Max abs diff = **`1.22 × 10⁻⁷`** |
