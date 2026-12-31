@@ -42,6 +42,18 @@ Discriminative models ask *"given $x$, what label $y$?"* ($P(y\mid x)$). **Gener
 | **Diffusion Models** | Gradually add Gaussian noise to data, then train a network to reverse the denoising step by step. | High-fidelity scientific image synthesis & molecular generation. |
 | **Autoregressive LLMs** | Transformers predict the next token probability $P(w_t \mid w_{<t})$; sampling uses *temperature* & *top-$p$*. | Code/LaTeX drafting, literature triage, hypothesis brainstorming. |
 
+### Key Transformer & LLM Milestones (2017–2025, from `AI4Every1`)
+
+| Year | Milestone | Origin | Significance | Approx. Scale |
+|---:|---|---|---|---|
+| 2017 | **Transformer** | Google | *"Attention Is All You Need"* — replaces recurrence with self-attention | Architecture |
+| 2018 | **BERT** | Google | Bidirectional masked language model for NLU & Q&A | ≤ 340M |
+| 2018–20 | **GPT-1 / 2 / 3** | OpenAI | Decoder-only generative scaling; few-shot learning at GPT-3 | 117M → 175B |
+| 2021–22 | **Diffusion & ChatGPT** | OpenAI / Stability / Google | Text-to-image (`DALL·E 2`, `Stable Diffusion`) & conversational AI boom | Multi-B |
+| 2023–25 | **Llama 2–3, Gemini, Claude, Mistral** | Meta / Google / Anthropic / Mistral | Open-weights ecosystem, multimodality, long context, safety focus | 7B → 1T+ |
+
+*(In `NB08`, try the bonus **Unseen-Passage Question Answering** cell—mirroring `Post1.nb`'s `FindTextualAnswer` school-exam analogy using HuggingFace `distilbert-base-cased-distilled-squad` right inside Google Colab, with an offline TF-IDF fallback!)*
+
 Notice something subtle about LLMs: because they sample plausible *next tokens*, they **do not have a built-in truth sensor**. A completely fabricated citation often looks statistically *indistinguishable* from a real Physical Review D paper—that's where **hallucinations** come from!
 
 In `NB08`, we bring generative AI down to earth by training a tiny PyTorch **2D-latent Autoencoder** (`210,130` parameters) on 6,000 MNIST digits (`test MSE = 0.04691`). Squeeze 784 pixels down to **just two numbers $(z_1, z_2)$** and decode a $10\times 10$ grid right across the latent plane—watch how digits self-organize and morph smoothly from one class to another!
@@ -76,6 +88,7 @@ That single example sums up our **Responsible AI Checklist for Scientists**:
 - **Transparency & Disclosure:** State clearly in your Methods or Acknowledgments which AI tool/version was used and for what purpose (e.g., language polishing, boilerplate debugging).
 - **Confidentiality & Privacy:** Never paste unpublished collaborator data, sensitive personal data, or confidential peer-review manuscripts into public consumer chatbots.
 - **Reproducibility:** Record random seeds, exact package/model versions, dates, and prompt workflows for computationally generated artifacts.
+- **Global & Indian Governance Context (`AI4Every1`):** As AI moves into labs, hospitals, and classrooms, frameworks like the **EU AI Act (2024)** establish risk-tiered legal guardrails, while India's **IndiaAI Mission (approved March 2024)** expands sovereign compute, datasets, and safe AI adoption across healthcare, agriculture, and education.
 
 ---
 

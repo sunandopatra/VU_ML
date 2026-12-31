@@ -60,6 +60,10 @@ After convolution comes **Pooling**, which gently compresses spatial resolution 
 
 ![RGB 8-bit Mario with Box blur, vertical edge magnitude, 2x2 Max Pooling, and 2x2 Average Pooling](../Assets/fig_07_mario_rgb_and_pooling.png)
 
+Want to *see* that last channel axis `(H, W, 3)` come alive? Directly mirroring `banglaml.in`'s *Encoder থেকে Decoder* (`post7.nb`) color-channel permutation experiment, `NB07` slices Mario's Red, Green, and Blue planes and reassembles them in all **`3! = 6` permutations**:
+
+![All 6 permutations of the RGB color channel axis on the 16x12 8-bit Mario sprite](../Assets/fig_07_mario_rgb_permutations.png)
+
 ---
 
 ## 4. LeNet-5 on MNIST: Better Accuracy With 3.8× Fewer Parameters!

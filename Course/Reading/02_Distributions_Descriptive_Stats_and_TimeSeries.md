@@ -15,7 +15,7 @@ colab_url: "https://colab.research.google.com/github/sunandopatra/VU_ML/blob/mai
 
 ## 1. PDF, CDF & Density-Normalized Histograms
 
-For a continuous random variable $x$ with **probability density function (PDF)** $f(x)$, the probability of observing $x \in [x, x+dx]$ is $f(x)\,dx$, normalized by $\int_{-\infty}^{\infty} f(x)\,dx = 1$. The **cumulative distribution function (CDF)** is $F(t) = P(x < t) = \int_{-\infty}^t f(x)\,dx$, which rises monotonically from $0$ to $1$.
+In Module 01 we watched chaos settle into crisp patterns—first in fractals, then in Hammurabi's letters and sampling trials. Now let's give those shapes proper mathematical clothes! For a continuous random variable $x$ with **probability density function (PDF)** $f(x)$, the probability of observing $x \in [x, x+dx]$ is $f(x)\,dx$, normalized by $\int_{-\infty}^{\infty} f(x)\,dx = 1$. The **cumulative distribution function (CDF)** is $F(t) = P(x < t) = \int_{-\infty}^t f(x)\,dx$, which rises monotonically from $0$ to $1$.
 
 When comparing a sample histogram against a theoretical PDF, **never** plot raw counts — normalize the histogram to unit total area (`density=True`). As $n$ increases and bin width $\Delta x$ shrinks, the empirical histogram converges smoothly to $f(x)$:
 
@@ -78,7 +78,7 @@ That quadratic form follows a **$\chi^2_{\nu=2}$ distribution**, explaining why 
 
 ## 4. Analysis of Time-Series Data (Syllabus U3.2)
 
-Sequential measurements $Y_1, Y_2, \dots, Y_T$ (solar cycles, cosmic-ray monitors, temperature drifts, seismic signals) are **autocorrelated** — violating the independent-samples assumption of elementary statistics.
+Not every dataset politely shuffles itself into independent coin tosses. When measurements arrive in time order—solar cycles, cosmic-ray monitors, temperature drifts, seismic signals—today's reading remembers yesterday's! Sequential measurements $Y_1, Y_2, \dots, Y_T$ are **autocorrelated**, quietly breaking the independent-samples assumption of elementary statistics.
 
 1. **Additive Decomposition**: Separate the series into slow **Trend** $T_t$, repeating **Seasonal** component $S_t$, and random **Residual** $R_t$:
    $$Y_t = T_t + S_t + R_t.$$

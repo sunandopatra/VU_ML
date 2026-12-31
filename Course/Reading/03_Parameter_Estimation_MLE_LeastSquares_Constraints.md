@@ -15,7 +15,9 @@ colab_url: "https://colab.research.google.com/github/sunandopatra/VU_ML/blob/mai
 
 ## 1. Method of Maximum Likelihood (MLE)
 
-Given independent observations $\{x_1, \dots, x_N\}$ drawn from a PDF $f(x; \boldsymbol{\theta})$, the **likelihood** is the product of individual densities viewed as a function of the unknown parameters $\boldsymbol{\theta}$:
+So far we've described data we *already* have. Now comes the fun detective game of physics: **given the noisy footprints nature left behind in our detector, which model parameters were most likely responsible?**
+
+Suppose independent observations $\{x_1, \dots, x_N\}$ come from a PDF $f(x; \boldsymbol{\theta})$. Flipping our viewpoint around, the **likelihood** is the product of individual densities viewed as a function of the unknown parameters $\boldsymbol{\theta}$:
 
 $$\mathcal{L}(\boldsymbol{\theta}) = \prod_{i=1}^{N} f(x_i; \boldsymbol{\theta}).$$
 
@@ -72,7 +74,7 @@ On the 10-point 2D dataset fitted to $z(x, y) = a\ln(bx + cy)$ in `NB03`:
 
 ## 4. Parameter Estimation with Constraints (Syllabus U3.3d)
 
-Physical parameters often obey exact constraints — conservation laws, probability/branching-fraction normalization ($\sum_i \mathcal{B}_i = 1$), or positivity ($\mathcal{B}_i \ge 0$, $\Gamma \ge 0$).
+Real physics doesn't let every parameter wander wherever optimization pleases—conservation laws, probability/branching-fraction normalization ($\sum_i \mathcal{B}_i = 1$), and positivity ($\mathcal{B}_i \ge 0$, $\Gamma \ge 0$) fence in the allowed universe.
 
 ### Method of Lagrange Multipliers
 

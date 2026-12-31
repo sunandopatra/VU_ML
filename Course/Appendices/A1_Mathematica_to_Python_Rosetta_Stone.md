@@ -78,6 +78,12 @@ Every Python notebook in this course (`NB00`–`NB09`) faithfully mirrors Dr. Su
 | Dot-product attention | `AttentionLayer["Dot"]` | `F.softmax((Q @ K.T) / sqrt(d_k), dim=-1) @ V` |
 | Training loop | `NetTrain[net, data, ...]` | Explicit `zero_grad() -> forward -> loss -> backward() -> step()` |
 | Inspect feature maps | `NetExtract[net, layerName]` | Run sub-layers or attach a PyTorch forward hook |
+| `ImageIdentify[img]` | `torchvision.models.mobilenet_v3_small(weights="DEFAULT")` |
+| `FindTextualAnswer[text, q]` | `transformers.pipeline("question-answering", ...)` |
+| `FindDistribution[data]` | Compare `scipy.stats.*.fit` via AIC/BIC or KS test |
+| `NetInitialize[net]` | Automatic on `nn.Module` creation (requires explicit `in_features`!) |
+| `NetEncoder` / `NetDecoder` | Preprocessing transforms / `torch.softmax` + `argmax` class mapping |
+| `ColorCombine[Permutations[ColorSeparate[img]]]` | `[img[:, :, list(p)] for p in itertools.permutations([0, 1, 2])]` |
 
 ---
 
@@ -108,3 +114,6 @@ Every numerical anchor below was checked directly across both languages during c
 | `examDataLogReg` MLE | [NB05](../Notebooks/NB05_AI_ML_in_Science_and_Classical_ML.ipynb) | $\beta_0 = -4.0777$, $\beta_1 = 1.5047$, $P(2.95) = 0.5893$, AUC `0.895` | Matches `sklearn(C=1e9)` & textbook |
 | `mario8Bit` $3\times 3$ Box filter | [NB07](../Notebooks/NB07_Image_Processing_and_CNNs.ipynb) | Output `(14, 10)` from `(16, 12)` input | Max diff vs `correlate2d` = **`0.0`** |
 | Manual `rnn_step` vs `nn.RNN` | [NB09](../Notebooks/NB09_Bonus_Sequence_Learning_RNN_LSTM_Attention.ipynb) | 5-step sequence hidden states | Max abs diff = **`1.22 × 10⁻⁷`** |
+| Hammurabi & Declaration Bigram Ensembles | [NB01](../Notebooks/NB01_Probability_Regularity_and_Sampling.ipynb) | `th` dependence: **`6.73×`** (Hammurabi), **`6.56×`** (Declaration) | Mirrors `StatPost1/2.nb` MacKay framework |
+| Cartesian → Polar Concentric Rings | [NB05](../Notebooks/NB05_AI_ML_in_Science_and_Classical_ML.ipynb) | Acc: **`35.0%`** → **`100.0%`**, AUC: `0.561` → **`1.000`** | Mirrors `golpo2.html` representation shift |
+| Affine Layer `W·x + b` & Iris `4→10→3` MLP | [NB06](../Notebooks/NB06_Neural_Networks_Backprop_and_MLPs.ipynb) | Affine diff = **`0.0`**; Iris `83` params, **`91.1%`** test | Mirrors `post5/6/7.nb` `net2` |

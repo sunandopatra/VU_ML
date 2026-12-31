@@ -40,8 +40,8 @@ Welcome to the companion reading portal and hands-on **Google Colab** laboratory
 ## Appendices & Companion Material
 
 - **[Appendix A1 — Mathematica ↔ Python Rosetta Stone](Appendices/A1_Mathematica_to_Python_Rosetta_Stone.md)**: Side-by-side translation table for `NumPy`/`SciPy`/`Statsmodels`/`Scikit-learn`/`PyTorch` equivalents of the instructor's Mathematica notebooks.
-- **[Appendix A2 — Practical & Viva-Voce Guide](Appendices/A2_Practical_and_Viva_Voce_Guide.md)**: Graded hands-on lab sheets for the 1-Credit Practical and a 45-question conceptual/coding Viva-Voce bank.
-- **[Appendix A3 — Curated Multimedia & Reading List](Appendices/A3_Curated_Multimedia_and_Reading_List.md)**: Textbooks (PDG, Taylor, Cowan, Barlow, Bishop, MacKay) paired with 3Blue1Brown, Michael Nielsen, StatQuest, Jay Alammar, Christopher Olah, and interactive labs.
+- **[Appendix A2 — Practical & Viva-Voce Guide](Appendices/A2_Practical_and_Viva_Voce_Guide.md)**: Graded hands-on lab sheets for the 1-Credit Practical and a 51-question conceptual/coding Viva-Voce bank.
+- **[Appendix A3 — Curated Multimedia & Reading List](Appendices/A3_Curated_Multimedia_and_Reading_List.md)**: Textbooks (PDG, Taylor, Cowan, Barlow, Bishop, MacKay) paired with 3Blue1Brown, Michael Nielsen, StatQuest, Jay Alammar, Christopher Olah, Dr. Patra's **[banglaml.in](https://www.banglaml.in/)** archive (including live Wolfram Cloud applets & Gemini quizzes), and interactive labs.
 - **WolfBook Companion Supplement** *(Mathematica)*: [Unit3_Statistics_Supplement_PKC_2026.wb](Mathematica_Supplement/Unit3_Statistics_Supplement_PKC_2026.wb) covering Sampling Methods, Time-Series Analysis, Constrained Estimation, and Pearson $\chi^2$ Tests.
 
 ---

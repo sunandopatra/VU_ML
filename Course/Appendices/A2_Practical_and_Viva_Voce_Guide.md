@@ -24,6 +24,7 @@ This guide maps straight onto the **1-Credit Practical (30 hrs — Viva with han
   3. Inject 5% extreme outliers (`+20`) into a subset of size $N = 50$ and compare how far the **sample mean** shifts vs the **sample median**.
   4. Draw 500 Monte Carlo samples comparing **Simple Random**, **Stratified**, and **Convenience** sampling and print the bias and standard error of each.
   5. Compute a 1,000-resample **bootstrap 68% CI** for both the sample mean and the sample median.
+  6. *(From `NB01` Section 2 & Exercise 1.5)* Using the embedded Hammurabi or Declaration bigram matrix, demonstrate numerically why **Disjoint ($A \cap B = \varnothing$)** events are *not* independent, and measure the conditional probability $P(x_2=\text{'h'} \mid x_1=\text{'t'})$ vs unconditional $P(\text{'h'})$.
 - **Required Outputs:** (a) Histogram with PDF overlay marking mean, median, and mode; (b) Sampling-distribution comparison plot; (c) Printed summary lines with units/errors.
 - **Grading Rubric (20 Marks):** Clean reproducible Colab run (`4`) · Correct `ddof=1` & analytical comparison (`5`) · Outlier & sampling-bias demonstration (`5`) · Bootstrap uncertainty + plots (`4`) · Interpretation & Viva clarity (`2`).
 
@@ -50,14 +51,14 @@ This guide maps straight onto the **1-Credit Practical (30 hrs — Viva with han
 - **Procedure:**
   1. Fit Logistic Regression on `examDataLogReg` (both unregularized `C=1e9` and default `C=1.0`), plot the ROC curve, report AUC, and justify a threshold $t \neq 0.5$ for a hypothetical high-recall physics trigger.
   2. Pick one binary MNIST pair (e.g., `3 vs 8` or `4 vs 9`), train two classical classifiers, print their confusion matrices, and display 4 misclassified digits.
-  3. Run either `NB06`'s ReLU MLP or `NB07`'s LeNet-5 on MNIST and report parameter count + test accuracy.
+  3. Run either `NB06`'s ReLU MLP or `NB07`'s LeNet-5 on MNIST and report parameter count + test accuracy. **Bonus check:** verify the **Cartesian → Polar** feature transform (`NB05` Exercise 5) or break the **XOR wall** with a tiny `2 → 4 → 1` MLP (`NB06` Exercise 5), and test `NB06`'s `4 → 10 → 3` Fisher's Iris Softmax network.
   4. **Responsible AI Audit Log (Mandatory!):** Paste one short AI-assisted calculation or literature query you ran (or use `NB08`'s buggy helper), document **every bug/hallucination you caught**, attach your automated verification `assert` test, and write a 2-sentence **AI Disclosure Statement** suitable for a Methods/Acknowledgments section.
 - **Required Outputs:** (a) ROC & Confusion Matrix figure; (b) Misclassified digits gallery; (c) Completed Verification & Disclosure Log.
 - **Grading Rubric (20 Marks):** Logistic/ROC-AUC rigor (`5`) · MNIST benchmark + error inspection (`5`) · Neural net / CNN run (`4`) · AI Audit, `assert` test & Disclosure Statement (`6`).
 
 ---
 
-## Part 2: 45-Question Viva-Voce Bank (With Concise Model Answers)
+## Part 2: 51-Question Viva-Voce Bank (With Concise Model Answers)
 
 ### Group A — Probability, Sampling & CLT (Module 01)
 
@@ -169,6 +170,21 @@ This guide maps straight onto the **1-Credit Practical (30 hrs — Viva with han
     They optimize next-token statistical plausibility, not ground-truth lookup—so an invented paper with a famous author and realistic journal format can score high probability!
 45. **Can an AI tool be listed as a co-author on a research paper? What *must* you do instead?**  
     **No** (per COPE, ICMJE, Nature, Science, and APS policies)—an AI cannot accept accountability. You must verify all claims/code/DOIs yourself, disclose the tool/version and role in Methods/Acknowledgments, protect confidential data, and record reproducible seeds/prompts.
+
+### Group H — `banglaml.in` Conceptual Bridges & Governance (Cross-Module)
+
+46. **Are two mutually exclusive (disjoint) events with positive probability ever independent?**  
+    **Never!** If $A \cap B = \varnothing$, then $P(A \cap B) = 0$, whereas $P(A)P(B) > 0$. Knowing $A$ occurred *guarantees* $B$ did not—maximal dependence!
+47. **What did Ronald Fisher's "Lady Tasting Tea" blind 8-cup experiment teach us about $p$-values?**  
+    Even a single lucky guess is easy, so Fisher designed a randomized test with 4 milk-first and 4 tea-first cups: guessing all 8 right by pure chance happens only $1/\binom{8}{4} = 1/70 \approx 1.4\%$ of the time!
+48. **Why does switching from Cartesian $(x, y)$ to Polar $(r, \theta)$ turn an impossible linear classification into 100% accuracy?**  
+    Because concentric rings are separated purely by radius $r$. Changing *representation* lets a simple straight cut solve a curved problem (`35.0%` → `100.0%` in `NB05`!).
+49. **Why did a single-layer Perceptron hit two walls (Minsky–Papert XOR & step discontinuity)?**  
+    One line cannot separate diagonal XOR corners (`50%` accuracy), and a Heaviside step has zero derivative almost everywhere with a violent jump at $0$. Adding hidden layers + smooth activations (Sigmoid/ReLU) solves both!
+50. **What does permuting `[R, G, B]` channels into all `3! = 6` orders demonstrate about image tensors?**  
+    An RGB image is a Rank-3 tensor `(H, W, 3)` whose last axis stores independent color-intensity planes; swapping planes changes false colors without changing spatial geometry!
+51. **Briefly contrast the EU AI Act (2024) and India's IndiaAI Mission (2024).**  
+    The **EU AI Act** establishes risk-tiered legal regulation (guardrails & transparency for high-risk AI); **IndiaAI** focuses on building sovereign public compute, datasets, talent, and safe sector-wide adoption across healthcare, agriculture, and education.
 
 ---
 

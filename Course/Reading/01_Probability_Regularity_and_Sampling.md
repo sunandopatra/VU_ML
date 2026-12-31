@@ -9,6 +9,9 @@ colab_url: "https://colab.research.google.com/github/sunandopatra/VU_ML/blob/mai
 
 # Module 01: Probability, Randomness to Regularity & Sampling Methods
 
+> *"Hammurabi থেকে Kolmogorov"* — **From Ancient Stone Laws to Modern Axioms**  
+> *(Adapted in warm translation from Dr. Patra's `banglaml.in` Probability 1 & 2 tutorials)*
+
 **Hands-On Companion:** [NB01_Probability_Regularity_and_Sampling.ipynb](../Notebooks/NB01_Probability_Regularity_and_Sampling.ipynb) · [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sunandopatra/VU_ML/blob/main/Course/Notebooks/NB01_Probability_Regularity_and_Sampling.ipynb)
 
 ---
@@ -40,7 +43,32 @@ In Akira Tonomura's classic single-electron double-slit experiment, each electro
 
 ---
 
-## 2. Interpretations & Axioms of Probability
+## 2. From Hammurabi's Stone Laws to Kolmogorov's Axioms
+
+Before probability had tidy formulas, humanity already lived by rules written down for whole societies. Around **1754 BCE**, King **Hammurabi** carved 282 laws onto basalt stone—supposedly blessed by the gods—revealing stark social hierarchies (*"If a superior man should blind the eye of another superior man, they shall blind his eye"*, yet blinding a commoner cost 60 shekels of silver, and causing a fatal miscarriage could sentence the killer's *daughter* to death!).
+
+Following David MacKay's gem *Information Theory, Inference, and Learning Algorithms*, we can turn an English excerpt of Hammurabi's laws (`1,587` characters across `a`–`z` plus space `_`) into a live **probability ensemble** $(x, \mathcal{A}_X, \mathcal{P}_X)$! Counting each symbol gives a clean empirical distribution whose top four entries are space **`_`** (`0.2193`), **`e`** (`0.0989`), **`a`** (`0.0737`), and **`h`** (`0.0649`), with total vowel probability $P(\text{vowel}) = 0.3031$, consonant probability $0.4776$, and space $0.2193$ (compare with the full ~51,039-character Wolfram corpus in `StatPost1.nb`, where $P(\text{vowel}) = 0.297$!).
+
+![Hammurabi excerpt 27-symbol PMF and 27x27 bigram joint probability matrix](../Assets/fig_01_hammurabi_ensemble.png)
+
+### The 17-Year-Old Who Quit History for Math
+
+And who gave probability its ironclad rulebook? **Andrey Kolmogorov**! As a 17-year-old history student analyzing medieval Russian village tax records, he noticed whole-village taxes were integers while individual household shares were fractions—deducing the Tsar taxed villages collectively. When he presented his discovery, his history professor replied: *"You're working in history—one proof isn't enough; bring me at least five!"* Overnight, Kolmogorov switched to mathematics, where **one airtight proof suffices**. In 1933, he rescued probability (which his friends had joked was the *"Theory of Misfortune"*) with **Kolmogorov's Axioms** on a sample space $S$:
+1. $P(A) \ge 0$ for every event $A \subset S$.
+2. $P(S) = 1$.
+3. For mutually exclusive (**disjoint**) events $A \cap B = \varnothing$, $P(A \cup B) = P(A) + P(B)$.
+
+![Venn diagram illustrating Kolmogorov probability relations](../Assets/source_copies/kolmogorov_venn.png)
+
+From these follow $P(\bar{A}) = 1 - P(A)$, $0 \le P(A) \le 1$, $P(\varnothing) = 0$, and the general addition rule $P(A \cup B) = P(A) + P(B) - P(A \cap B)$.
+
+### Joint & Marginal Ensembles (and Why English Letters Aren't Independent!)
+
+Look at the right panel above: plotting every consecutive character pair $(x_1, x_2)$ produces a $27\times 27$ **joint probability matrix** $P(x_1, x_2)$. Summing across row $x_1$ recovers the **marginal probability** $P(x_1) = \sum_{x_2} P(x_1, x_2)$, while fixing a row and dividing by its sum gives the **conditional distribution** $P(x_2 \mid x_1)$.
+
+Check the famous English pair **`th`**: in our Hammurabi excerpt, $P(x_1=\text{'t'}, x_2=\text{'h'}) = 0.0240$, whereas naive independence predicts only $P(\text{'t'})P(\text{'h'}) = 0.0036$—a **`6.73×` dependence boost** ($P(\text{'h'} \mid \text{'t'}) = 0.4368$)!
+
+### Interpretations of Probability
 
 Two complementary interpretations govern scientific inference:
 
@@ -48,34 +76,30 @@ Two complementary interpretations govern scientific inference:
   $$P(A) = \lim_{N \to \infty} \frac{N_A}{N}.$$
 - **Bayesian**: For fixed but imperfectly known hypotheses (e.g., the mass of an electron or whether a new particle exists), probability expresses a *degree of belief* updated by evidence.
 
-Both obey **Kolmogorov's Axioms (1933)** on a sample space $S$:
-1. $P(A) \ge 0$ for every event $A \subset S$.
-2. $P(S) = 1$.
-3. For mutually exclusive (disjoint) events $A \cap B = \varnothing$, $P(A \cup B) = P(A) + P(B)$.
-
-![Venn diagram illustrating Kolmogorov probability relations](../Assets/source_copies/kolmogorov_venn.png)
-
-From these follow $P(\bar{A}) = 1 - P(A)$, $0 \le P(A) \le 1$, $P(\varnothing) = 0$, and the general addition rule $P(A \cup B) = P(A) + P(B) - P(A \cap B)$.
-
 ---
 
-## 3. Conditional Probability & Bayes' Theorem
+## 3. From 1776 to Bayes' Theorem (and Hogwarts Owls!)
 
-When $P(B) \ne 0$, the conditional probability of $A$ given $B$ is $P(A \mid B) = P(A \cap B)/P(B)$. Two events are **independent** if $P(A \cap B) = P(A)P(B)$ (very different from *disjoint*, where $A \cap B = \varnothing$).
+Jump **3,500 years forward** from Babylon to Philadelphia, **July 4, 1776**: Thomas Jefferson's Declaration of Independence swaps divine hierarchy for *"self-evident"* equality—a shift historian Yuval Noah Harari (*Sapiens*) calls two competing *"imagined realities."* Yet run the exact same letter-pair math on the Declaration excerpt (`1,040` characters, Exercise 1.5 in `NB01`) and **`th`** jumps by nearly the exact same factor (**`6.56×`**, $P(\text{'h'} \mid \text{'t'}) = 0.3725$)!
 
-If $\{B_i\}$ partitions $S$ into disjoint, exhaustive hypotheses, the **Law of Total Probability** gives $P(A) = \sum_i P(A \mid B_i) P(B_i)$, yielding **Bayes' Theorem**:
+When $P(B) \ne 0$, the conditional probability of $A$ given $B$ is $P(A \mid B) = P(A \cap B)/P(B)$. That gives the **Product Rule** $P(A \cap B) = P(A \mid B)P(B)$ and, for a partition $\{B_i\}$, the **Sum Rule** (Law of Total Probability) $P(A) = \sum_i P(A \mid B_i)P(B_i)$—leading straight to **Bayes' Theorem**:
 
 $$P(H \mid D) = \frac{P(D \mid H)\, P(H)}{P(D)},$$
 
 where $P(H)$ is the **prior**, $P(D \mid H)$ is the **likelihood**, and $P(H \mid D)$ is the **posterior**.
 
-### Physics Worked Example (Base-Rate Fallacy in a Rare-Event Trigger)
+> [!WARNING]
+> **Never confuse *disjoint* with *independent*!**  
+> Two positive-probability events that cannot happen together ($A \cap B = \varnothing$, like a single character being *both* a vowel and a consonant) have $P(A \cap B) = 0 \ne P(A)P(B)$. They are **maximally dependent**—knowing $A$ happened guarantees $B$ did *not*!
 
-Suppose a rare-signal detector has prior signal fraction $P(S) = 0.002$, signal trigger efficiency $P(T \mid S) = 0.98$, and background false-trigger rate $P(T \mid B) = 0.02$. Then:
+### Two Worked Examples of the Base-Rate Fallacy
 
-$$P(T) = 0.98(0.002) + 0.02(0.998) = 0.02192, \qquad P(S \mid T) = \frac{0.00196}{0.02192} \approx 0.0894 \;\; (8.94\%).$$
-
-Even a **98%-efficient** trigger with only **2% false alarms** produces **~91% background** when the true signal is rare! Requiring a second independent trigger (Exercise 1.2) raises the posterior dramatically.
+1. **Physics Rare-Event Trigger (`NB01`):** Suppose a rare-signal detector has prior signal fraction $P(S) = 0.002$, signal trigger efficiency $P(T \mid S) = 0.98$, and background false-trigger rate $P(T \mid B) = 0.02$. Then:
+   $$P(T) = 0.98(0.002) + 0.02(0.998) = 0.02192, \qquad P(S \mid T) = \frac{0.00196}{0.02192} \approx 0.0894 \;\; (8.94\%).$$
+   Even a **98%-efficient** trigger with only **2% false alarms** produces **~91% background** when the true signal is rare! Requiring a second independent trigger (Exercise 1.2) raises the posterior dramatically.
+2. **A Playful Twin — The Hogwarts Owl Letter (`banglaml.in`, Probability – 2):** Suppose only $0.1\%$ of people are born wizards ($P(M) = 0.001$), and owl post is $99\%$ accurate ($P(L \mid M) = 0.99$, false-delivery rate $P(L \mid \bar{M}) = 0.01$). An owl drops an acceptance letter on your windowsill! Should you pack your trunk? Bayes says:
+   $$P(M \mid L) = \frac{0.99 \times 0.001}{0.99 \times 0.001 + 0.01 \times 0.999} \approx 0.0902 \;\; (\mathbf{9.02\%})!$$
+   Tiny priors pack a giant punch—whether you're hunting dark matter or boarding the Hogwarts Express!
 
 ---
 

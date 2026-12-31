@@ -77,3 +77,22 @@ The very best way to build deep physics-and-ML intuition is to combine **rigorou
 - **J. Searle (1980):** *"Minds, Brains and Programs"*, *Behavioral and Brain Sciences* **3**(3), 417–457 (`doi:10.1017/S0140525X00005756`).
 - **D. C. Dennett (1995):** *Darwin's Dangerous Idea* / reflections on the unrestricted Turing Test.
 - **R. Bandyopadhyay (2024):** *"Mirror, Mirror on the Wall, Can ChatGPT Reveal it All?": Noam Chomsky's Perspective and Various Critiques of AI*, *Antrocom J. of Anthropology* **20**(1), 267–276.
+
+---
+
+## 5. Dr. Patra's `banglaml.in` Archive & Interactive Companions
+
+Many stories, Bengali epigraphs, and intuitive demos across this course draw directly from Dr. Sunando K. Patra's companion sites **[banglaml.in](https://www.banglaml.in/)** (*Creative Commons BY-NC 4.0*):
+
+### Original 2020 Bengali ML & Statistics Series
+- **Probability & Statistics:** [Hammurabi থেকে Kolmogorov (`stat-1`)](https://www.banglaml.in/2020/05/stat-1.html) · [Jefferson থেকে Bayes (`stat-2`)](https://www.banglaml.in/2020/04/stat-2.html)
+- **Foundations & Storytelling:** [মেশিন লার্নিং কারে কয়? (`MLStart`)](https://www.banglaml.in/2020/10/MLStart.html) · [একটু গল্পগাছা – 1 (`golpo1`)](https://www.banglaml.in/2020/04/golpo1.html) · [একটু গল্পগাছা – 2 (`golpo2`)](https://www.banglaml.in/2020/04/golpo2.html) · [Mathematica আর Machine-Learning](https://www.banglaml.in/2020/04/why-mathematica.html)
+- **Feed-Forward Neural Networks:** [ANN-1: Perceptron → Neuron](https://www.banglaml.in/2020/05/feed-forward-1.html) · [ANN-2: Neuron → Fully Connected](https://www.banglaml.in/2020/05/feed-forward-2.html) · [ANN-3: Data → Training (Fisher's Iris)](https://www.banglaml.in/2020/05/feed-forward-3.html) · [ANN-4: Encoder → Decoder](https://www.banglaml.in/2020/05/feed-forward-4.html)
+
+### 2025 `AI4Every1` Book Track (English, CU SEC–II)
+- [Preamble](https://www.banglaml.in/2025/05/ai4every1-preamble.html) · [Introduction (*Defining AI*)](https://www.banglaml.in/2025/05/ai4every1-introduction.html) · [Chapter 1, Part 1 (*Ancient Myths to Dartmouth*)](https://www.banglaml.in/2025/05/ai4every1-chapter-1.html) · [Chapter 1, Part 2 (*AI Winters to Transformers*)](https://www.banglaml.in/2025/05/ai4every1-chapter-1-part-2.html)
+
+### Live Interactive Applets, Quizzes & Historical Primary Sources
+- **Wolfram Cloud Interactive Applets:** [Perceptron (`perceptron1`)](https://www.wolframcloud.com/obj/effex.package/perceptron1) · [Sigmoid Neuron (`perceptron3`)](https://www.wolframcloud.com/obj/effex.package/perceptron3) · [Fisher's Iris Explorer (`iris1`)](https://www.wolframcloud.com/obj/effex.package/iris1)
+- **Interactive Self-Test Quizzes (`AI4Every1`):** [AI History Part 1 Quiz](https://g.co/gemini/share/51ec5a068f35) · [AI History Part 2 Quiz](https://g.co/gemini/share/d5a8fb3c9b74)
+- **Primary Milestones & Governance:** [1956 Dartmouth Workshop Proposal (`jmc.stanford.edu`)](https://www-formal.stanford.edu/jmc/history/dartmouth/dartmouth.html) · [EU AI Act Explorer](https://artificialintelligenceact.eu/) · [IndiaAI Mission](https://en.wikipedia.org/wiki/INDIAai)

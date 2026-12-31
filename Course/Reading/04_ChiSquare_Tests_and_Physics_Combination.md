@@ -15,6 +15,8 @@ colab_url: "https://colab.research.google.com/github/sunandopatra/VU_ML/blob/mai
 
 ## 1. The $\chi^2_\nu$ and Reduced $\chi^2 / \nu$ Distributions
 
+Fitting a curve is only half the story—anyone can draw a straight line through six dots! The real question is whether the remaining wiggles are harmless random noise or nature politely tapping us on the shoulder saying, *"Try a better hypothesis."*
+
 If $Z_1, \dots, Z_\nu$ are independent standard normals $\mathcal{N}(0, 1)$, the sum of their squares follows the **chi-square distribution** with $\nu$ degrees of freedom:
 
 $$\chi^2_\nu = \sum_{i=1}^{\nu} Z_i^2, \qquad \mathbb{E}[\chi^2_\nu] = \nu, \qquad \mathrm{Var}(\chi^2_\nu) = 2\nu.$$
@@ -41,6 +43,10 @@ On the two 6-point datasets from `NB04` comparing **H1** ($y = c, \nu = 5$) agai
 | `data2` | H2 ($y = mx + c$) | $m = 0.323, c = 0.153$ | $2.983$ | $4$ | $0.746$ | $0.561$ |
 
 ![H1 vs H2 fits and shaded chi-square p-value tail areas for data1 and data2](../Assets/fig_04_hypothesis_pvalues.png)
+
+> [!TIP]
+> **Tea Time With Ronald Fisher *(from `banglaml.in`, Feed-forward ANN – 3)*:**  
+> One sunny 1920s afternoon at Rothamsted research station near London, mathematician **Ronald A. Fisher** poured tea into a cup—*then* added milk—for biologist **Muriel Bristol**. She refused it, insisting milk-first tasted unmistakably different! Amused, Fisher and a colleague staged a blind test of **8 cups** (4 milk-first, 4 tea-first). Bristol nailed *every single cup*! (Chance of guessing blindly: $1/\binom{8}{4} = 1/70 \approx 1.4\%$!) Determined to quantify when luck stops explaining results, Fisher helped launch modern hypothesis testing and experimental design—and modern chemistry later vindicated Bristol's palate too! *(We'll meet Fisher again in Module 06 with his famous Iris flower dataset—while keeping an honest eye on historical context, noting Fisher also sadly championed eugenics.)*
 
 ---
 

@@ -9,17 +9,26 @@ colab_url: "https://colab.research.google.com/github/sunandopatra/VU_ML/blob/mai
 
 # Module 06: Artificial Neural Networks, Backpropagation & MLPs
 
+> *"Perceptron থেকে Neuron"* — **From Hard Binary Switches to Smooth Learning**  
+> *(Enriched from Dr. Patra's `banglaml.in` Feed-forward ANN 1–4 series)*
+
 **Hands-On Companion:** [NB06_Neural_Networks_Backprop_and_MLPs.ipynb](../Notebooks/NB06_Neural_Networks_Backprop_and_MLPs.ipynb) · [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sunandopatra/VU_ML/blob/main/Course/Notebooks/NB06_Neural_Networks_Backprop_and_MLPs.ipynb)
 
 ---
 
-## 1. One Neuron Is Just Logistic Regression With a Fancy Name
+## 1. From an Everyday Perceptron to One Sigmoid Neuron
 
-Strip away the sci-fi hype, and a single artificial neuron is genuinely humble. It takes an input vector $\mathbf{x}$, multiplies by learned weights $\mathbf{w}$, adds a bias $b$, and passes the result through a **nonlinear activation function** $\phi$:
+A quick honesty check before we start (straight from `banglaml.in`!): **don't mistake an artificial neural network for a biological brain.** Calling it "brain-inspired" is a cute metaphor, but treating a tiny matrix multiply like billions of years of evolved gray matter is asking for trouble!
 
-$$z = \mathbf{w}\cdot\mathbf{x} + b, \qquad a = \phi(z).$$
+Inspired by Michael Nielsen's Chapter 1, start with **Frank Rosenblatt's Perceptron (1958)** answering an ordinary weekend dilemma in `NB06`: *"Should I go out with friends tonight?"* Three binary clues—`Friends coming?` ($w_1 = 3$), `Not raining?` ($w_2 = 4$), `Enough money?` ($w_3 = 1$)—plus a **bias** $b = -\text{threshold} = -5$ decide `Go Out!` ($1$) if $\mathbf{w}\cdot\mathbf{x} + b > 0$, or `Stay Home!` ($0$) otherwise.
 
-That's literally Logistic Regression from Module 05! The magic happens when you stack layers of neurons together into a **Multilayer Perceptron (MLP)** so earlier layers invent intermediate features and later layers combine them into curved, intricate decision boundaries.
+Two famous wrinkles turned Perceptrons into modern **Sigmoid Neurons**:
+1. **The Minsky–Papert XOR Wall (1969):** A *single-layer* Perceptron can only draw one straight cut—so it fails completely on the 4-corner **XOR** truth table (`50%` accuracy!). *(Exercise 5 in `NB06` defeats that wall effortlessly with one hidden layer!)*
+2. **Smoothness Matters:** Because the Heaviside step $\theta(z)$ jumps discontinuously at $z = 0$, a tiny nudge $\Delta w$ either does *nothing* or violently flips `0 → 1`! Replacing the step with the gentle **Sigmoid** $\sigma(z) = 1/(1+e^{-z})$ guarantees small nudges to weights produce small, learnable nudges to output—literally turning a single neuron into **Logistic Regression** from Module 05!
+
+![Heaviside step discontinuity versus smooth Sigmoid neuron alongside the Minsky-Papert 4-point XOR wall](../Assets/fig_06_perceptron_to_sigmoid.png)
+
+Stack neurons side by side into an **affine layer** $\mathbf{x} \mapsto W\mathbf{x} + \mathbf{b}$ (verified to `0.0` exact floating-point diff against `nn.Linear(3, 2)` in `NB06`!) and chain layers together into a **Multilayer Perceptron (MLP)** so earlier layers invent intermediate features and later layers draw curved, intricate decision boundaries.
 
 *(If you haven't watched **3Blue1Brown's Deep Learning Chapters 1–4** yet, pause and treat yourself—his visual animations of neurons, gradient descent, and backpropagation are unmatched.)*
 
@@ -67,11 +76,15 @@ Now watch what happens when we pit a straight line against those 32 neurons on *
 
 ---
 
-## 4. From Scratch to PyTorch: Classifying All 10 MNIST Digits
+## 4. From Fisher's Iris Warm-Up to All 10 MNIST Digits
 
-Once you trust the chain rule by hand, **PyTorch's `autograd`** automates that exact backward sweep for millions of parameters—and lets us swap optimizers like **Adam** (adaptive momentum gradient descent) in one line.
+Before handing a network 784 pixels at a time, **`NB06`** warms up with the exact **`4 → 10 → 3` Sigmoid + Softmax** MLP from `banglaml.in`'s *Data থেকে Training* & *Encoder থেকে Decoder* (`post6.nb` & `post7.nb`) on **Ronald Fisher's Iris dataset** (`150` flowers, `3` species, just **`83` trainable parameters**!). Notice how explicitly defining input dimension `4` and decoding the 3 Softmax logits into class probabilities (`NetDecoder` analogue) fixes the classic *"why did uninitialized `net1` crash?"* puzzle—reaching **`91.1%` test accuracy** at epoch 180 (peaking near `96%` around epoch 80 before mild overfitting sets in—a great visual reminder to watch validation curves!).
 
-Mirroring `OMRGroup/Practice_3.nb`'s `vecNet`, `NB06` flattens each $28\times 28$ image into a 784-number vector and trains two `784 → 256 → 128 → 10` MLPs (**`235,146` parameters** each) on 10,000 training / 2,000 validation / 2,000 test digits for **8 epochs**:
+![Fisher's Iris petal scatter plot and 4-10-3 Sigmoid MLP training loss and test accuracy curves](../Assets/fig_06_iris_mlp.png)
+
+*(Never evaluate solely on training data—as Bengali humor puts it, that's like worshipping the Ganga using Ganga water! Always check an unseen test split.)*
+
+Once you trust the chain rule and explicit input/output shapes, **PyTorch's `autograd`** scales effortlessly to millions of parameters—and lets us swap optimizers like **Adam** in one line. Mirroring `OMRGroup/Practice_3.nb`'s `vecNet`, `NB06` flattens each $28\times 28$ image into a 784-number vector and trains two `784 → 256 → 128 → 10` MLPs (**`235,146` parameters** each) on 10,000 training / 2,000 validation / 2,000 test digits for **8 epochs**:
 
 - **`SigmoidMLP`:** reaches **`92.9%`** validation / **`90.55%`** test accuracy.
 - **`ReLU + Dropout(0.2)` MLP:** climbs faster right from epoch 1 and hits **`95.2%`** validation / **`93.05%`** test accuracy!

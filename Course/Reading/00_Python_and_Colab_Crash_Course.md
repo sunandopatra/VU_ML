@@ -15,7 +15,7 @@ colab_url: "https://colab.research.google.com/github/sunandopatra/VU_ML/blob/mai
 
 ## 1. Why Google Colab?
 
-Every notebook in this course runs **free in your browser** via **Google Colab** with zero local installation:
+Welcome aboard! Think of **Google Colab** as your zero-setup physics-and-ML laboratory in the browser—no wrestling with broken package managers at midnight, just open a notebook and run:
 - **Pre-installed scientific stack**: `numpy`, `scipy`, `pandas`, `statsmodels`, `matplotlib`, `scikit-learn`, `torch`, `torchvision`, and `ipywidgets`.
 - **Save a personal copy**: Click **File → Save a copy in Drive** before editing exercises so your work persists.
 - **CPU vs GPU**: Modules 00–05 run instantaneously on the default CPU runtime. For Modules 06–09 (PyTorch Deep Learning), you can optionally enable **Runtime → Change runtime type → T4 GPU**.
@@ -34,6 +34,12 @@ As a Physics student, you are already comfortable with scalars, vectors, and mat
 | **2** | Matrix | `(N, d)` | Dataset table ($N$ samples, $d$ features), covariance matrix $V$ |
 | **3** | Rank-3 Tensor | `(16, 12, 3)` | RGB image (height $\times$ width $\times$ color channels) |
 | **4** | Rank-4 Tensor | `(B, C, H, W)` | Mini-batch of $B$ images inside a PyTorch CNN |
+
+### Seeing Tensor Ranks With Your Own Eyes
+
+Numbers look abstract until you picture them! As highlighted in Dr. Patra's `banglaml.in` lesson *Encoder থেকে Decoder* (`Feed-forward ANN – 4`), a grayscale handwritten digit is simply a **Rank-2 matrix** of brightness values (`0` = background, `1` = ink), while a color image adds a third **channel axis** `[R, G, B]` to form a **Rank-3 tensor**. In `NB00`, you can inspect the **Bengali numeral `৪`** (`12 × 12`), a `DiskMatrix` circle (`9 × 9`), and a `3 × 3 × 3` RGB swatch directly as arrays:
+
+![Visual tensor ranks: 12x12 Bengali numeral 4 matrix, 9x9 DiskMatrix, and 3x3x3 RGB swatch](../Assets/fig_00_tensor_ranks.png)
 
 ### Why Vectorization Beats Python `for` Loops
 
